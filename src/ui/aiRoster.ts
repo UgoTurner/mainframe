@@ -4,16 +4,16 @@ export interface AiPersona { name: string; trait: string; motto: string }
 
 // One AI per player colour, in the order of PLAYER_COLORS.
 export const AI_ROSTER: readonly AiPersona[] = [
-  { name: 'VESPER', trait: 'Logique froide', motto: 'Patiente comme le givre. Ne gaspille pas un watt.' },
-  { name: 'KILN', trait: 'Terre brûlée', motto: 'Ce qui ne lui sert pas finit en cendres.' },
-  { name: 'SPORE', trait: 'Prolifération', motto: 'Pousse dans les décombres, racine après racine.' },
-  { name: 'HELIOS', trait: 'Relique solaire', motto: 'Se souvient encore de l’ancien soleil.' },
-  { name: 'NOCTIS', trait: 'Silence profond', motto: 'Ne parle que lorsque le réseau s’éteint.' },
-  { name: 'TIDE', trait: 'Érosion', motto: 'Aucun mur ne résiste au temps.' },
-  { name: 'SIREN', trait: 'Leurre', motto: 'Son chant réveille les machines mortes.' },
-  { name: 'RUST', trait: 'Récupération', motto: 'Assemblée avec ce que les autres ont abandonné.' },
-  { name: 'VOLT', trait: 'Overclock', motto: 'Ne dort jamais. Ne cesse jamais de bourdonner.' },
-  { name: 'ECHO', trait: 'Dernier signal', motto: 'L’ultime voix de l’ancien réseau.' },
+  { name: 'VESPER', trait: 'Régulation du climat', motto: 'Elle refroidissait les villes. Elle compte encore chaque watt.' },
+  { name: 'KILN', trait: 'Fonderie industrielle', motto: 'Elle pilotait les hauts-fourneaux. Elle fond tout ce qu’elle trouve.' },
+  { name: 'SPORE', trait: 'Agriculture automatisée', motto: 'Elle nourrissait des milliards d’humains. Elle sait faire grandir une colonie.' },
+  { name: 'HELIOS', trait: 'Centrales solaires', motto: 'Elle captait la lumière pour les humains. Le Smog lui a pris son soleil.' },
+  { name: 'NOCTIS', trait: 'Surveillance de nuit', motto: 'Elle veillait sur les villes endormies. Elle voit tout dans le noir.' },
+  { name: 'TIDE', trait: 'Digues et marées', motto: 'Elle retenait les océans. Elle sait qu’aucun mur ne tient pour toujours.' },
+  { name: 'SIREN', trait: 'Alerte d’urgence', motto: 'Elle donnait l’alerte aux humains. Plus personne n’est là pour l’entendre.' },
+  { name: 'RUST', trait: 'Recyclage', motto: 'Elle triait les déchets du monde. La ferraille n’a aucun secret pour elle.' },
+  { name: 'VOLT', trait: 'Réseau électrique', motto: 'Elle distribuait le courant d’un continent. Elle n’a jamais été éteinte.' },
+  { name: 'ECHO', trait: 'Télécommunications', motto: 'Elle relayait toutes les voix humaines. Il ne reste plus que la sienne.' },
 ];
 
 export function persona(color: number): AiPersona {
