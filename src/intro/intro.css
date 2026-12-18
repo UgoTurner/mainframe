@@ -1,0 +1,88 @@
+/* The opening film: two stacked canvases under letterbox bars, a caption, and a way out. */
+.intro {
+  --ai: #6f9cf0;
+  --mono: ui-monospace, "JetBrains Mono", "Cascadia Mono", "DejaVu Sans Mono", Menlo, monospace;
+  --bar: clamp(34px, 9vh, 96px);
+  position: fixed; inset: 0; z-index: 40; overflow: hidden; background: #000;
+  font: 16px/1.4 var(--font); color: var(--parchment); user-select: none;
+  transition: opacity 0.45s ease;
+}
+.intro.closing { opacity: 0; pointer-events: none; }
+.intro-story, .intro-film, .intro-grain, .intro-fade { position: absolute; inset: 0; width: 100%; height: 100%; }
+.intro-film { visibility: hidden; }
+.intro.filming .intro-film, .intro.titled .intro-film { visibility: visible; }
+.intro.filming .intro-story, .intro.titled .intro-story { visibility: hidden; }
+.intro-grain { background-image: var(--grain); opacity: 0.35; mix-blend-mode: overlay; pointer-events: none; }
+.intro-fade { background: #000; pointer-events: none; }
+.intro-bar { position: absolute; left: 0; right: 0; height: var(--bar); background: #000; }
+.intro-bar-top { top: 0; }
+.intro-bar-bottom { bottom: 0; }
+
+.intro-caption {
+  position: absolute; left: 0; right: 0; bottom: calc(var(--bar) + clamp(18px, 5vh, 56px)); padding: 0 6vw; text-align: center;
+  opacity: 0; transform: translateY(10px);
+}
+.intro-caption.on { animation: intro-caption 0.9s ease forwards; }
+@keyframes intro-caption { to { opacity: 1; transform: none; } }
+.intro-kicker { margin: 0 0 8px; font: 12px/1 var(--mono); letter-spacing: 0.3em; text-transform: uppercase; color: var(--ai); text-shadow: 0 0 8px var(--ai); }
+.intro-line {
+  margin: 0 auto; max-width: 24em; font-size: clamp(20px, 3.3vw, 40px); line-height: 1.2; font-weight: 600; letter-spacing: 0.02em;
+  text-shadow: 0 2px 3px #000, 0 0 26px #000c, 0 0 60px #0009;
+}
+
+/* Second act: the five steps of a game, the one on screen lit. */
+.intro-steps, .intro-clock { visibility: hidden; }
+.intro.filming .intro-steps, .intro.filming .intro-clock { visibility: visible; }
+.intro-steps {
+  position: absolute; top: 0; left: 0; right: 0; height: var(--bar); margin: 0; padding: 0; list-style: none;
+  display: flex; align-items: center; justify-content: center; gap: clamp(10px, 3vw, 44px);
+  font: 700 clamp(10px, 1.25vw, 14px)/1 var(--font); letter-spacing: 0.22em; text-transform: uppercase; color: #6a5f4e;
+}
+.intro-steps li { display: flex; align-items: center; gap: 8px; transition: color 0.4s; }
+.intro-steps li::before { content: attr(data-n); font: 11px/1 var(--mono); letter-spacing: 0.08em; padding: 4px 5px; border: 1px solid currentColor; }
+.intro-steps li.done { color: #a8946c; }
+.intro-steps li.on { color: var(--parchment); text-shadow: 0 0 12px var(--ai); }
+.intro-steps li.on::before { color: #0b0806; background: var(--ai); border-color: var(--ai); box-shadow: 0 0 14px var(--ai); }
+.intro-clock {
+  position: absolute; top: calc(var(--bar) + 14px); right: 3vw; padding: 7px 12px;
+  font: 12px/1 var(--mono); letter-spacing: 0.14em; color: var(--parchment); border-left: 2px solid var(--ai); background: #0a070699;
+}
+
+.intro-bridge {
+  position: absolute; inset: 0; margin: 0; display: flex; align-items: center; justify-content: center; pointer-events: none;
+  font: 13px/1 var(--mono); letter-spacing: 0.3em; color: var(--ai); text-shadow: 0 0 10px var(--ai); opacity: 0; transition: opacity 0.4s;
+}
+.intro.bridging .intro-bridge { opacity: 1; animation: intro-blink 1s steps(2) infinite; }
+@keyframes intro-blink { 50% { opacity: 0.45; } }
+
+.intro-title {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; pointer-events: none;
+  opacity: 0; transform: scale(0.97); transition: opacity 0.9s ease 0.5s, transform 2.6s ease-out 0.5s;
+}
+.intro.titled .intro-title { opacity: 1; transform: none; }
+.intro-title h1 {
+  margin: 0; font-size: clamp(44px, 10vw, 128px); line-height: 0.9; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase;
+  background: var(--grain), linear-gradient(180deg, #fff4dc 0%, #e8c890 38%, #8a5a2c 52%, #d8a868 70%, #5a3418 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 3px 0 #000) drop-shadow(0 0 28px #e0582a66);
+}
+.intro-title p { margin: 0; font: 13px/1 var(--mono); letter-spacing: 0.3em; text-transform: uppercase; color: var(--ai); text-shadow: 0 0 8px var(--ai); }
+
+.intro-skip {
+  position: absolute; right: 3vw; bottom: calc((var(--bar) - 30px) / 2); height: 30px; padding: 0 12px; display: flex; align-items: center; gap: 10px;
+  font: 700 12px/1 var(--font); letter-spacing: 0.2em; text-transform: uppercase; color: #b3a585; cursor: pointer;
+  background: #15120f; border: 1px solid #4a3f33; border-radius: 0; transition: color 0.15s, border-color 0.15s;
+}
+.intro-skip:hover, .intro-skip:focus-visible { color: #fff; border-color: var(--ai); outline: none; }
+.intro-skip kbd { font: 10px/1 var(--mono); letter-spacing: 0.05em; padding: 3px 5px; border: 1px solid #4a3f33; color: #8a7d64; }
+.intro-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: #1c1814; }
+.intro-progress span { display: block; height: 100%; background: var(--ai); box-shadow: 0 0 8px var(--ai); transform-origin: left; transform: scaleX(0); }
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-caption.on { animation-duration: 0.01s; }
+}
+
+/* Over the 3D picture the caption stands back: a smaller line on a scrim, the step bar above already names the beat. */
+.intro.filming .intro-kicker { display: none; }
+.intro.filming .intro-line { max-width: 36em; font-size: clamp(16px, 2.1vw, 27px); }
+.intro.filming .intro-caption { bottom: var(--bar); padding: 46px 6vw 14px; background: linear-gradient(180deg, transparent, #000000b8 62%); }

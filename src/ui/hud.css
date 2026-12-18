@@ -1,0 +1,236 @@
+:root {
+  --iron-dark: #15120f;
+  --iron: #2a2520;
+  --iron-light: #403830;
+  --brass: #a8843f;
+  --brass-light: #e2bf6e;
+  --rivet: #c9a660;
+  --parchment: #eee1bf;
+  --parchment-dim: #b3a585;
+  --ember: #e0582a;
+  --ember-dark: #6e1d0c;
+  --ok: #9ad26a;
+  --cut: 7px;
+  --rivet-at: 7px;
+  /* Speckled grain and brushed hairlines, laid over every iron face. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.55 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --brushed: repeating-linear-gradient(180deg, #ffffff06 0 1px, transparent 1px 3px, #00000010 3px 4px);
+  --bevel: linear-gradient(180deg, #ffffff2e 0, #ffffff00 3px, #ffffff00 calc(100% - 3px), #0000008c 100%);
+  --font: "Bahnschrift", "DIN Condensed", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif;
+}
+
+#hud { --preview-height: 246px; font: 15px/1.3 var(--font); color: var(--parchment); user-select: none; }
+#hud [hidden] { display: none !important; }
+#hud button { font: inherit; color: inherit; pointer-events: auto; cursor: pointer; }
+
+/* Riveted iron plate with cut corners: brass edge on ::before, iron face with rivets on ::after. */
+.plate {
+  --face: linear-gradient(180deg, var(--iron-light), var(--iron) 45%, var(--iron-dark));
+  --edge: linear-gradient(180deg, var(--brass-light), var(--brass) 40%, #5e4520);
+  position: relative; isolation: isolate; border: none; background: none;
+  filter: drop-shadow(0 3px 4px #0000008c);
+  text-shadow: 0 1px 0 #000c;
+}
+.plate::before, .plate::after {
+  content: ''; position: absolute; z-index: -1; pointer-events: none;
+  clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
+}
+.plate::before { inset: 0; background: var(--edge); }
+.plate::after {
+  inset: 2px;
+  background:
+    radial-gradient(circle at var(--rivet-at) var(--rivet-at), var(--rivet) 1.4px, #0008 2px, transparent 2.6px),
+    radial-gradient(circle at calc(100% - var(--rivet-at)) var(--rivet-at), var(--rivet) 1.4px, #0008 2px, transparent 2.6px),
+    radial-gradient(circle at var(--rivet-at) calc(100% - var(--rivet-at)), var(--rivet) 1.4px, #0008 2px, transparent 2.6px),
+    radial-gradient(circle at calc(100% - var(--rivet-at)) calc(100% - var(--rivet-at)), var(--rivet) 1.4px, #0008 2px, transparent 2.6px),
+    var(--bevel), var(--grain), var(--brushed), var(--face);
+}
+.plate.ember { --face: linear-gradient(180deg, #a83214, var(--ember-dark)); --edge: linear-gradient(180deg, #ffb070, var(--ember)); }
+
+.icon { display: block; flex: none; }
+
+.hud-resources { position: absolute; top: 12px; left: 12px; display: flex; gap: 8px; }
+.hud-chip { display: flex; align-items: center; gap: 8px; padding: 7px 16px 7px 13px; font-size: 19px; font-weight: 600; }
+.hud-chip .icon { width: 20px; height: 20px; filter: drop-shadow(0 0 4px currentColor); }
+.hud-chip-electricity .icon { color: #ffd45e; }
+.hud-chip-materials .icon { color: var(--brass-light); }
+.hud-chip-value { min-width: 3ch; font-variant-numeric: tabular-nums; }
+
+.hud-phase {
+  position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+  padding: 8px 26px; font-size: 17px; font-weight: 700; letter-spacing: 0.12em; color: var(--brass-light);
+  font-variant-numeric: tabular-nums; text-shadow: 0 1px 0 #000, 0 0 10px #e2bf6e59;
+}
+.hud-title {
+  position: absolute; bottom: 12px; left: 14px; font-size: 13px; letter-spacing: 0.3em; text-transform: uppercase;
+  color: var(--brass); opacity: 0.6;
+}
+.hud-banner { position: absolute; top: 60px; left: 50%; transform: translateX(-50%); padding: 6px 16px; white-space: nowrap; }
+.hud-message {
+  position: absolute; top: 104px; left: 50%; transform: translateX(-50%); padding: 6px 16px;
+}
+
+.hud-alert {
+  position: absolute; top: 62px; left: 50%; transform: translateX(-50%); padding: 8px 18px; font-weight: 700;
+  animation: hud-blink 0.8s steps(2) infinite;
+}
+@keyframes hud-blink { 50% { opacity: 0.55; } }
+
+.hud-bar { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; }
+.hud-action {
+  display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: auto auto; column-gap: 8px; align-items: center;
+  min-width: 132px; padding: 7px 10px 7px 8px; text-align: left;
+}
+.hud-action {
+  --face: linear-gradient(180deg, #4f463b, #2f2923 48%, #211d18 52%, #2a241e);
+  transition: transform 0.06s, filter 0.12s;
+}
+.hud-action::after { inset: 2px; }
+/* The icon sits in a recessed socket. */
+.hud-action-icon {
+  grid-row: span 2; color: var(--brass-light); padding: 3px; border-radius: 50%;
+  background: radial-gradient(circle at 50% 40%, #2a241e, #0d0b09); box-shadow: inset 0 2px 4px #000, 0 1px 0 #ffffff1f;
+}
+.hud-action-icon .icon { width: 26px; height: 26px; }
+.hud-action-label { font-weight: 600; white-space: nowrap; }
+.hud-action-key {
+  grid-row: span 2; align-self: start; min-width: 18px; padding: 0 4px; text-align: center; font-size: 12px; font-weight: 700;
+  color: var(--iron-dark); background: linear-gradient(180deg, #f6dc98, var(--brass-light) 45%, var(--brass)); border-radius: 2px;
+  box-shadow: inset 0 1px 0 #fff8, inset 0 -1px 0 #0005, 0 1px 2px #000a; text-shadow: 0 1px 0 #fff5;
+}
+.hud-action-cost { white-space: nowrap; font-size: 13px; color: var(--parchment-dim); min-height: 1em; font-variant-numeric: tabular-nums; }
+.hud-action:hover:not(:disabled) {
+  --edge: linear-gradient(180deg, #fff0b8, var(--brass-light));
+  --face: linear-gradient(180deg, #5c5244, #37302a 48%, #27221c 52%, #312a23);
+  filter: drop-shadow(0 3px 4px #0000008c) drop-shadow(0 0 6px #e2bf6e66);
+}
+.hud-action:active:not(:disabled) { transform: translateY(1px); --face: linear-gradient(180deg, #1d1915, #2a241e); }
+.hud-action:disabled { cursor: default; filter: grayscale(0.85) brightness(0.65); }
+#hud .hud-action:disabled { pointer-events: none; }
+.hud-action-slot { position: relative; display: flex; pointer-events: auto; }
+.hud-action-help {
+  position: absolute; bottom: calc(100% + 10px); left: 50%; transform: translateX(-50%); width: 260px; box-sizing: border-box;
+  padding: 10px 12px; pointer-events: none; opacity: 0; transition: opacity 0.12s; white-space: normal;
+}
+.hud-action-slot:hover .hud-action-help { opacity: 1; transition-delay: 0.25s; }
+.hud-action-help-title { padding-bottom: 4px; border-bottom: 1px solid #a8843f66; font-weight: 700; letter-spacing: 0.08em; color: var(--brass-light); text-transform: uppercase; font-size: 14px; }
+.hud-action-help-text { margin-top: 4px; font-size: 14px; line-height: 1.35; color: var(--parchment); }
+.hud-action-help-reason { margin-top: 6px; font-size: 13px; font-style: italic; color: #ff9a7a; }
+.hud-action.active { --edge: linear-gradient(180deg, #d8ffb0, var(--ok)); filter: drop-shadow(0 3px 4px #0000008c) drop-shadow(0 0 6px #9ad26a73); }
+.hud-action.active .hud-action-icon { color: var(--ok); }
+
+.hud-tip {
+  position: absolute; bottom: 40px; left: 12px; max-width: 320px; display: flex; align-items: flex-start; gap: 10px;
+  padding: 10px 10px 10px 16px; font-size: 14px; pointer-events: auto;
+}
+.hud-preview {
+  /* 184 px wide, so it clears the five-button action bar at 1280 px. */
+  position: absolute; bottom: 12px; left: 12px; width: 184px; height: var(--preview-height); box-sizing: border-box;
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 12px 12px;
+}
+/* A recessed screen with faint scanlines. */
+.hud-preview-canvas {
+  width: 160px; height: 160px; border-radius: 4px;
+  background: repeating-linear-gradient(180deg, #ffffff08 0 1px, transparent 1px 3px), radial-gradient(circle at 50% 45%, #3a342b, #110f0c 75%);
+  box-shadow: inset 0 0 0 1px #5e4520, inset 0 3px 10px #000d, 0 1px 0 #ffffff1a;
+}
+.hud-preview-name {
+  align-self: stretch; margin-top: 4px; padding-top: 4px; text-align: center; border-top: 1px solid #a8843f59;
+  font-size: 17px; font-weight: 700; letter-spacing: 0.14em; color: var(--brass-light);
+}
+.hud-preview-tagline { font-size: 13px; font-style: italic; color: var(--parchment-dim); }
+.hud-preview-name, .hud-preview-tagline, .hud-preview-amount { white-space: nowrap; }
+.hud-preview-amount { display: flex; align-items: center; gap: 6px; margin-top: auto; font-size: 15px; font-weight: 700; color: var(--brass-light); }
+.hud-preview-amount[hidden] { display: none; }
+.hud-preview-amount svg { width: 16px; height: 16px; }
+/* The frame has a fixed height: a smaller heap leaves room for the amount row. */
+.hud-preview.deposit .hud-preview-canvas, .hud-preview.mainframe .hud-preview-canvas { width: 136px; height: 136px; }
+.hud-preview-amount svg:last-of-type, .hud-preview.mainframe .hud-preview-amount svg:first-of-type { display: none; }
+.hud-preview.mainframe .hud-preview-amount svg:last-of-type { display: block; }
+.hud-preview-hp-track[hidden] { display: none; }
+.hud-preview-amount + .hud-preview-hp-track { margin-top: 4px; }
+.hud-preview-hp-track.deposit .hud-preview-hp { background: #e0a830; }
+.hud-preview-hp-track { position: relative; width: 100%; height: 8px; margin-top: auto; background: #0009; box-shadow: inset 0 0 0 1px #5e4520, 0 1px 0 #ffffff14; }
+/* Segment ticks and a glossy top over the fill. */
+.hud-preview-hp-track::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, #ffffff40, #ffffff00 50%, #00000040), repeating-linear-gradient(90deg, transparent 0 9px, #000a 9px 10px);
+}
+.hud-preview-hp { height: 100%; }
+#hud.has-preview .hud-title { display: none; }
+#hud.has-preview .hud-tip { bottom: calc(var(--preview-height) + 24px); }
+#hud .hud-tip-close { flex: none; padding: 0 2px; border: none; background: none; color: var(--brass-light); }
+
+#hud .hud-settings-toggle { position: absolute; top: 12px; right: 12px; padding: 8px; color: var(--brass-light); }
+.hud-settings {
+  position: absolute; top: 60px; right: 12px; width: 230px; display: flex; flex-direction: column; gap: 10px;
+  padding: 14px 18px 16px; pointer-events: auto;
+}
+.hud-settings-title { font-size: 14px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--brass-light); }
+.hud-settings-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 14px; }
+.hud-settings-check { justify-content: flex-start; }
+.hud-settings select {
+  font: inherit; color: var(--parchment); background: var(--iron-dark); border: 1px solid var(--brass); border-radius: 2px; padding: 2px 4px;
+}
+.hud-settings input[type='range'] { width: 120px; accent-color: var(--brass-light); }
+.hud-settings input[type='checkbox'] { accent-color: var(--brass-light); }
+
+.hud-drag { position: absolute; border: 1px solid var(--ok); background: rgba(154, 210, 106, 0.12); }
+
+.hud-end { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.6); pointer-events: auto; }
+.hud-end-panel { display: flex; flex-direction: column; align-items: center; gap: 24px; }
+.hud-end-title { font-size: 52px; font-weight: 700; letter-spacing: 0.06em; color: var(--brass-light); text-shadow: 0 2px 0 #000, 0 0 24px #e2bf6e73; }
+.hud-end-replay { padding: 12px 32px; font-size: 18px; }
+
+.debug-panel {
+  position: fixed; top: 64px; left: 12px; width: 220px; max-height: calc(100vh - 80px); overflow-y: auto;
+  padding: 8px; background: rgba(20, 16, 10, 0.85); color: var(--parchment); font: 13px/1.3 system-ui, sans-serif;
+  border: 1px solid var(--brass); border-radius: 4px; z-index: 10;
+}
+.debug-panel[hidden] { display: none; }
+.debug-panel h3 { margin: 8px 0 4px; font-size: 12px; text-transform: uppercase; color: var(--brass-light); }
+.debug-panel section:first-child h3 { margin-top: 0; }
+.debug-panel button, .debug-panel select, .debug-panel input[type='number'] {
+  font: inherit; color: inherit; background: rgba(60, 50, 30, 0.9); border: 1px solid var(--brass); border-radius: 3px; margin: 0 4px 4px 0;
+}
+.debug-panel input[type='number'] { width: 56px; }
+.debug-panel button { cursor: pointer; }
+.debug-panel button.active { border-color: var(--ok); }
+.debug-panel label { display: block; }
+.debug-panel pre { margin: 0; font: inherit; white-space: pre-wrap; }
+
+.hud-minimap {
+  position: absolute; bottom: 12px; right: 12px; width: 160px; height: 160px; pointer-events: auto; cursor: crosshair; touch-action: none;
+  /* drop-shadow follows the drawn disc, a box-shadow would draw a square. */
+  filter: drop-shadow(0 4px 8px #000a);
+}
+
+.hud-preview-lines { white-space: pre-line; text-align: center; font-size: 12px; line-height: 1.35; color: var(--parchment); margin-top: auto; }
+/* Three report lines under the name: the relay gets a smaller screen so they fit the fixed frame. */
+.hud-preview.relay .hud-preview-canvas { width: 96px; height: 96px; }
+.hud-preview-lines[hidden] { display: none; }
+.hud-race { position: absolute; top: 60px; right: 14px; padding: 8px 14px; min-width: 170px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.hud-race[hidden] { display: none; }
+.hud-race-title { font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--brass-light); margin-bottom: 4px; }
+.hud-race-row { display: flex; justify-content: space-between; gap: 12px; font-weight: 700; text-shadow: 0 1px 0 #000; }
+
+/* Points at the Mothership from the screen's edge while it is off screen. */
+.hud-ship-pointer {
+  position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; color: #ffd98a; font: 700 10px/1 var(--font); letter-spacing: 0.14em; white-space: nowrap;
+  text-shadow: 0 1px 2px #000c;
+}
+.hud-ship-pointer[hidden] { display: none; }
+.hud-ship-arrow {
+  width: 0; height: 0; border-top: 11px solid transparent; border-bottom: 11px solid transparent; border-left: 22px solid #ffd98a;
+  transform: rotate(var(--angle, 0rad)); filter: drop-shadow(0 0 6px #ffb84a) drop-shadow(0 1px 1px #000);
+  animation: hud-ship-pulse 1.4s ease-in-out infinite;
+}
+@keyframes hud-ship-pulse { 50% { opacity: 0.6; } }
+/* The mainframe's screen shows its AI against a night sky instead of the warm workshop backdrop. */
+.hud-preview.mainframe .hud-preview-canvas {
+  background:
+    radial-gradient(1px 1px at 22% 30%, #fff9, transparent), radial-gradient(1px 1px at 74% 18%, #fff7, transparent),
+    radial-gradient(1px 1px at 64% 78%, #fff8, transparent), radial-gradient(1px 1px at 14% 72%, #fff6, transparent),
+    repeating-linear-gradient(180deg, #ffffff06 0 1px, transparent 1px 3px), radial-gradient(circle at 50% 45%, #1c2140, #07080f 75%);
+}
