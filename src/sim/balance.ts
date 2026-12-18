@@ -35,7 +35,7 @@ const kinds: Record<Kind, KindStats> = {
   worker: stats({ hp: 60, cost: { electricity: 20 }, buildTicks: 120, speed: 4, vision: 12 }),
   soldier: stats({ hp: 120, cost: { materials: 10, electricity: 30 }, buildTicks: 200, speed: 3.5, range: 9, damage: 8, cooldown: 10, vision: 14 }),
   saboteur: stats({ hp: 40, cost: { electricity: 40 }, buildTicks: 480, speed: 5.5, vision: 16 }),
-  heavy: stats({ hp: 600, cost: { materials: 40, electricity: 80 }, buildTicks: 600, speed: 2.8, range: 8, damage: 28, cooldown: 20, vision: 12 }),
+  heavy: stats({ hp: 420, cost: { materials: 40, electricity: 80 }, buildTicks: 600, speed: 2.8, range: 8, damage: 20, cooldown: 20, vision: 12 }),
   pillard: stats({ hp: 48, speed: 3.5, range: 1, damage: 3, cooldown: 10 }),
   tireur: stats({ hp: 50, speed: 2.5, range: 8, damage: 4, cooldown: 20 }),
   buggy: stats({ hp: 150, speed: 6, range: 7, damage: 4, cooldown: 10 }),

@@ -31,5 +31,5 @@ test('range and rate upgrades change what a turret does', () => {
 });
 test('armour reduces the damage robots take, not buildings', () => {
   const { s, p, w } = withWorkshop(); p.electricity = 999; const r = spawnEntity(s, 'heavy', 0, 70.5, 70.5), t = spawnEntity(s, 'turret', 0, 74, 74);
-  damage(s, r, 20); expect(r.hp).toBe(580); buy(s, w, 'armor'); damage(s, r, 20); expect(r.hp).toBe(565); damage(s, t, 20); expect(t.hp).toBe(180);
+  damage(s, r, 20); expect(r.hp).toBe(r.maxHp - 20); buy(s, w, 'armor'); damage(s, r, 20); expect(r.hp).toBe(r.maxHp - 35); damage(s, t, 20); expect(t.hp).toBe(180);
 });
