@@ -31,6 +31,8 @@ test('each event is delivered once', async () => {
 test('two clients meet in the lobby, start, and see the same world', async () => {
   const { host, join } = room(); const a = join('local'), b = join('b'); const stages: string[] = []; b.onChange(() => stages.push(b.stage)); await flush();
   expect(b.stage).toBe('lobby'); expect(b.lobby.map(p => p.name)).toEqual(['local', 'b']);
+  const films: string[] = []; a.onIntro(() => films.push('a')); b.onIntro(() => films.push('b'));
+  b.requestIntro(); await flush(); expect(films).toEqual([]); a.requestIntro(); await flush(); expect(films).toEqual(['b']);
   b.requestStart(); await flush(); expect(b.stage).toBe('lobby'); a.requestStart(); await flush();
   expect([a.stage, b.stage, a.playerId, b.playerId]).toEqual(['playing', 'playing', 0, 1]);
   expect(b.map!.size).toBe(a.map!.size); expect(b.map!.bases).toHaveLength(2); expect(stages).toContain('playing');

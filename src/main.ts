@@ -52,6 +52,8 @@ function startApp(): void {
       if (kind === 'guest' && code !== null && (stage === 'lobby' || stage === 'playing')) tabStore.setItem(JOINED_KEY, code);
       if (stage === 'playing' && !built) {
         built = true;
+        // A guest may still be watching the film when the host starts: the build would stall it.
+        film?.cut.abort();
         if (!home) {
           startGame(s, dom);
           afterFrames(LOADED_FRAMES, drawnNow);
@@ -67,6 +69,11 @@ function startApp(): void {
       // The loading screen drops once the game has drawn here and the host has started it for everyone.
       if (drawn && s.client.started) home?.hide();
     }));
+    s.client.onIntro(guarded('intro', () => {
+      if (debug || s.client.stage !== 'lobby') return;
+      home?.setPaused(true);
+      void intro().then(() => home?.setPaused(false));
+    }));
     session = s;
     return s;
   }
@@ -76,9 +83,14 @@ function startApp(): void {
     home?.showLobby(open('guest', roomCode), null);
   }
 
+  let film: { cut: AbortController; done: Promise<void> } | null = null;
   const intro = (startAt = 0): Promise<void> => {
+    if (film) return film.done;
     const { quality, volume } = loadSettings(localStore);
-    return playIntro(document.body, { color: profile.color, quality, volume, startAt });
+    const cut = new AbortController();
+    const done = playIntro(document.body, { color: profile.color, quality, volume, startAt, signal: cut.signal }).then(() => { film = null; });
+    film = { cut, done };
+    return done;
   };
   // The click that starts a game plays the film first, then hands over to the loading screen.
   let launching = false;
@@ -93,6 +105,7 @@ function startApp(): void {
     // Debug runs go straight to their test.
     if (debug) { go(); return; }
     home?.setPaused(true);
+    session?.client.requestIntro();
     void intro().then(() => {
       home?.setPaused(false);
       go();

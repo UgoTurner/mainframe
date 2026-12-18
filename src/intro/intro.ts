@@ -11,6 +11,8 @@ export interface IntroOptions {
   volume: number;
   // Seconds of film to jump over, for checking a later moment.
   startAt?: number;
+  // Aborting cuts the film short, as a skip does.
+  signal?: AbortSignal;
 }
 
 interface Caption { kicker: string; line: string }
@@ -124,6 +126,7 @@ export function playIntro(root: HTMLElement, opts: IntroOptions): Promise<void> 
     };
     const onResize = (): void => film?.resize();
     skip.addEventListener('click', close);
+    opts.signal?.addEventListener('abort', close);
     window.addEventListener('keydown', onKey);
     window.addEventListener('resize', onResize);
 

@@ -193,6 +193,11 @@ export class Host {
         if (this.isFreeColor(msg.color, m)) m.color = msg.color;
         this.sendLobby();
         break;
+      case 'intro':
+        // The host's page already plays the film: the others are told to play it too.
+        if (state || from !== this.options.localPeer) return;
+        for (const other of this.members) if (other.peer !== null && other !== m) this.sendMsg(other.peer, { t: 'intro' });
+        break;
       case 'start':
         if (!state && from === this.options.localPeer) this.startGame();
         break;

@@ -18,6 +18,7 @@ export type RefuseReason = 'full' | 'started';
 export type ClientMsg =
   | { t: 'join'; name: string; color: number; token: string }
   | { t: 'profile'; name: string; color: number }
+  | { t: 'intro' }
   | { t: 'start' }
   | { t: 'ready' }
   | { t: 'cmd'; cmd: Command }
@@ -30,6 +31,7 @@ export type ClientMsg =
 export type HostMsg =
   | { t: 'lobby'; players: LobbyPlayer[] }
   | { t: 'refused'; reason: RefuseReason }
+  | { t: 'intro' }
   | { t: 'go' }
   | { t: 'welcome'; playerId: PlayerId; seed: number; playerCount: number; debug: boolean }
   | { t: 'stats'; stepMs: number; bytesPerSecond: number; speed: number; paused: boolean }

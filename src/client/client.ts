@@ -36,6 +36,7 @@ export class Client {
   private previousAt = 0;
   private listeners: ((e: SimEvent) => void)[] = [];
   private changeListeners: (() => void)[] = [];
+  private introListeners: (() => void)[] = [];
   private readonly profile: Profile;
 
   constructor(private readonly transport: Transport, profile: Profile) {
@@ -64,6 +65,15 @@ export class Client {
     this.profile.name = name;
     this.profile.color = color;
     this.post({ t: 'profile', name, color });
+  }
+
+  // The host is about to start: every other player watches the opening film with it.
+  requestIntro(): void {
+    this.post({ t: 'intro' });
+  }
+
+  onIntro(cb: () => void): void {
+    this.introListeners.push(cb);
   }
 
   requestStart(): void {
@@ -177,6 +187,9 @@ export class Client {
         this.resyncSentAt = null;
         this.started = false;
         this.setStage('playing');
+        break;
+      case 'intro':
+        for (const cb of this.introListeners) cb();
         break;
       case 'go':
         this.started = true;
