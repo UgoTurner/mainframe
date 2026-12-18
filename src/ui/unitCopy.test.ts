@@ -34,9 +34,9 @@ test.each([
 
 const generator = (owner: number, buildProgress: number) => ({ ...unit(9, 'generator', owner), buildProgress }) as EntityView;
 test.each([
-  ['the mainframe alone', [], 'Power +2 / s'],
-  ['two finished generators', [generator(0, 1), generator(0, 1)], 'Power +4 / s'],
-  ['one generator under construction and one of another player', [generator(0, 0.5), generator(1, 1)], 'Power +2 / s'],
+  ['the mainframe alone', [], 'Énergie +2 / s'],
+  ['two finished generators', [generator(0, 1), generator(0, 1)], 'Énergie +4 / s'],
+  ['one generator under construction and one of another player', [generator(0, 0.5), generator(1, 1)], 'Énergie +2 / s'],
 ] as [string, EntityView[], string][])('the colony power with %s', (_, entities, expected) => {
   expect(colonyPower(entities, 0)).toBe(expected);
 });

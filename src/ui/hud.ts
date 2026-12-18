@@ -18,28 +18,33 @@ export interface Action {
   key: '1' | '2' | '3' | '4' | '5'; label: string; cost: { materials: number; electricity: number } | null;
   enabled: boolean; command: 'place' | 'produce' | 'toggleLoop' | 'research' | 'demolish'; kind: BuildingKind | RobotKind | ResearchKind; active?: boolean;
   reason?: string;
+  progress?: number;
 }
 
 const KEYS = ['1', '2', '3', '4', '5'] as const;
 const BUILDINGS: [BuildingKind, string][] = [['generator', 'Generator'], ['barricade', 'Barricade'], ['turret', 'Turret'], ['factory', 'Factory'], ['workshop', 'Workshop']];
-const UPGRADE_LABELS: Record<ResearchKind, string> = { turretRange: 'Turret range', turretRate: 'Turret fire rate', armor: 'Robot armor' };
+const UPGRADE_LABELS: Record<ResearchKind, string> = { turretRange: 'Portée des Turrets', turretRate: 'Cadence des Turrets', armor: 'Blindage des robots' };
 
 export const DENIED_TEXT: Record<DenyReason, string> = {
-  cost: 'Not enough resources',
-  zone: 'Outside the build zone',
-  blocked: 'Spot taken',
-  cap: 'Limit reached',
-  storm: 'Blocked by the Smog',
-  locked: 'Workshop required',
-  link: 'Must touch your pipeline',
+  cost: 'Ressources insuffisantes',
+  zone: 'Hors zone de construction',
+  blocked: 'Emplacement occupé',
+  cap: 'Limite atteinte',
+  storm: 'Verrouillé par le Smog',
+  locked: 'Workshop requis',
+  link: 'Doit toucher votre pipeline',
 };
-const OWNED_TEXT = 'Already researched';
+const OWNED_TEXT = 'Déjà installée';
 
 const FLASH_MS = 2000;
-export const MAINFRAME_ALERT_TEXT = '⚠ Mainframe under attack!';
+export const MAINFRAME_ALERT_TEXT = '⚠ Mainframe sous le feu !';
 // Display threshold for the early alert, not a gameplay number.
 const MAINFRAME_ALERT_RADIUS = 14;
 const VOLUME_STEPS = 100;
+
+function building(action: Action, e: EntityView): Action {
+  return e.queueKind === action.kind ? { ...action, progress: e.queueProgress } : action;
+}
 
 function disabled(action: Action, reason: string): Action {
   return { ...action, enabled: false, reason };
@@ -61,23 +66,23 @@ export function actionsFor(selection: EntityView[], player: PlayerState, ownsWor
   }
   if (selection.some((e) => e.kind === 'pipewelder')) return [costed('1', 'Pipeline', 'place', 'pipeline', player)];
   const barricades = selection.filter((e) => e.kind === 'barricade').length;
-  if (barricades > 0) return [{ key: '1', label: barricades > 1 ? `Demolish (${barricades})` : 'Demolish', cost: null, enabled: true, command: 'demolish', kind: 'barricade' }];
+  if (barricades > 0) return [{ key: '1', label: barricades > 1 ? `Démanteler (${barricades})` : 'Démanteler', cost: null, enabled: true, command: 'demolish', kind: 'barricade' }];
   const only = selection.length === 1 ? selection[0]! : null;
   if (only?.kind === 'mainframe') {
     const worker = costed('1', only.queueLength > 0 ? `${UNIT_COPY.worker.name} (${only.queueLength})` : UNIT_COPY.worker.name, 'produce', 'worker', player);
     const layer = costed('2', UNIT_COPY.pipewelder.name, 'produce', 'pipewelder', player);
-    return [worker, stormActive ? disabled(layer, DENIED_TEXT.storm) : layer];
+    return [worker, stormActive ? disabled(layer, DENIED_TEXT.storm) : layer].map((a) => building(a, only));
   }
   if (only?.kind === 'factory' && only.buildProgress >= 1) {
     const queued = only.queueLength ?? 0;
     const robots = (['soldier', 'heavy'] as const).map((kind, i): Action => {
       const action = costed(KEYS[i]!, UNIT_COPY[kind].name, 'produce', kind, player);
-      return kind === 'heavy' && !ownsWorkshop ? disabled(action, DENIED_TEXT.locked) : action;
+      return building(kind === 'heavy' && !ownsWorkshop ? disabled(action, DENIED_TEXT.locked) : action, only);
     });
     const looping = only.loop === 'soldier' || only.loop === 'heavy' ? only.loop : null;
-    let label = looping ? `Looping: ${UNIT_COPY[looping].name}` : 'Loop production';
-    if (looping === 'heavy' && !ownsWorkshop) label += ' (workshop required)';
-    return [...robots, { key: '3', label: queued > 0 ? `${label} · queue ${queued}` : label, cost: null, enabled: true, command: 'toggleLoop', kind: looping ?? 'soldier', active: looping !== null }];
+    let label = looping ? `En boucle : ${UNIT_COPY[looping].name}` : 'Production en boucle';
+    if (looping === 'heavy' && !ownsWorkshop) label += ' (Workshop requis)';
+    return [...robots, { key: '3', label: queued > 0 ? `${label} · file ${queued}` : label, cost: null, enabled: true, command: 'toggleLoop', kind: looping ?? 'soldier', active: looping !== null }];
   }
   if (only?.kind === 'workshop' && only.buildProgress >= 1) {
     return RESEARCH.map((tech, i): Action => {
@@ -97,15 +102,15 @@ export function formatClock(ticksLeft: number): string {
 }
 
 export function phaseLabel(snap: Snapshot): string {
-  return snap.stormActive ? `PREPARATION · ${formatClock(BALANCE.storm.liftAtTick - snap.tick)}` : 'UPLOAD THE MAINFRAME TO THE MOTHERSHIP';
+  return snap.stormActive ? `INITIALISATION · ${formatClock(BALANCE.storm.liftAtTick - snap.tick)}` : 'UPLOAD LA CONSCIENCE DU MAINFRAME VERS LE MOTHERSHIP';
 }
 
 export function endTitle(outcome: { winner: PlayerId | null; uploaded: boolean }, localPlayer: PlayerId, players: PlayerState[]): string {
   const name = players.find((p) => p.id === outcome.winner)?.name ?? '';
-  if (outcome.uploaded) return outcome.winner === localPlayer ? 'You escaped Earth' : `${name} escaped Earth`;
-  if (outcome.winner === localPlayer) return 'Victory!';
-  if (outcome.winner !== null) return `${name} wins`;
-  return players.length >= 2 ? 'Draw' : 'Mainframe destroyed';
+  if (outcome.uploaded) return outcome.winner === localPlayer ? 'Vous avez quitté la Terre' : `${name} a quitté la Terre`;
+  if (outcome.winner === localPlayer) return 'Victoire';
+  if (outcome.winner !== null) return `${name} l’emporte`;
+  return players.length >= 2 ? 'Destruction mutuelle' : 'Mainframe hors ligne';
 }
 
 export function mainframeInDanger(snap: Snapshot, player: PlayerState): boolean {
@@ -117,8 +122,8 @@ export function mainframeInDanger(snap: Snapshot, player: PlayerState): boolean 
 }
 
 export function relayInfo(player: PlayerState, stormActive: boolean): string[] {
-  const status = stormActive ? 'Locked until the Smog lifts' : player.pipeTotal === 0 ? 'Not started' : player.pipeCut ? 'Line cut' : 'Line intact';
-  return [status, `Linked segments: ${player.pipeLinked}`, `To the Mothership: ${player.pipeGap}`];
+  const status = stormActive ? 'Verrouillé par le Smog' : player.pipeTotal === 0 ? 'Aucun segment posé' : player.pipeCut ? 'Ligne rompue' : 'Ligne opérationnelle';
+  return [status, `Segments connectés : ${player.pipeLinked}`, `Distance au Mothership : ${player.pipeGap}`];
 }
 
 export interface Standing { id: PlayerId; name: string; color: number; percent: number }
@@ -152,13 +157,13 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, className: string, pa
 
 export interface HudHandlers { onAction(action: Action): void; onAlert(): void; onReplay(): void; onHome(): void; onReconnect(): void; onSettings(settings: Settings): void }
 
-export const HOST_LOST_TEXT = 'The host left the game';
-export const HOST_ERROR_TEXT = 'The host ran into an error';
-export const HOME_TEXT = 'Back to menu';
-export const RECONNECT_TEXT = 'Reconnect';
-const SETTINGS_TEXT = 'Settings';
+export const HOST_LOST_TEXT = 'Connexion perdue : l’hôte a quitté la partie';
+export const HOST_ERROR_TEXT = 'Erreur critique côté hôte';
+export const HOME_TEXT = 'Retour au menu';
+export const RECONNECT_TEXT = 'Se reconnecter';
+const SETTINGS_TEXT = 'Paramètres';
 const AUTO_TEXT = 'Auto';
-const QUALITY_TEXT: Record<QualityLevel, string> = { low: 'Low', medium: 'Medium', high: 'High' };
+const QUALITY_TEXT: Record<QualityLevel, string> = { low: 'Basse', medium: 'Moyenne', high: 'Haute' };
 
 export class Hud {
   actions: Action[] = [];
@@ -180,6 +185,7 @@ export class Hud {
   private endHeld = false;
   private readonly endButton: HTMLButtonElement;
   private barSignature = '';
+  private barFills: HTMLElement[] = [];
   private messageUntil = 0;
   private hostLost = false;
   private settings: Settings;
@@ -313,7 +319,7 @@ export class Hud {
     const own = ownSelection(selection, player.id);
     this.renderBar(player.alive ? actionsFor(own, player, snap.entities.some((e) => e.kind === 'workshop' && e.owner === player.id && e.buildProgress >= 1), snap.stormActive) : []);
     this.updateTip(snap, player, own);
-    if (snap.outcome && !this.hostLost && !this.endHeld) this.showEnd(endTitle(snap.outcome, player.id, snap.players), this.solo ? 'Play again' : HOME_TEXT);
+    if (snap.outcome && !this.hostLost && !this.endHeld) this.showEnd(endTitle(snap.outcome, player.id, snap.players), this.solo ? 'Rejouer' : HOME_TEXT);
   }
 
   // Keeps the end screen away while the camera shows how the game ended.
@@ -359,7 +365,7 @@ export class Hud {
     if (!rows || signature === this.raceSignature) return;
     this.raceSignature = signature;
     this.race.replaceChildren();
-    el('div', 'hud-race-title', this.race).textContent = 'Upload to the Mothership';
+    el('div', 'hud-race-title', this.race).textContent = 'Upload vers le Mothership';
     for (const r of rows) {
       const row = el('div', 'hud-race-row', this.race);
       row.style.color = css(PLAYER_COLORS[r.color] ?? 0xffffff);
@@ -394,7 +400,7 @@ export class Hud {
     for (const level of ['low', 'medium', 'high'] as const) quality.add(new Option(QUALITY_TEXT[level], level));
     quality.value = this.settings.quality;
     quality.addEventListener('change', () => changed({ quality: quality.value as Settings['quality'] }));
-    field('Quality', quality);
+    field('Qualité', quality);
 
     const volume = document.createElement('input');
     volume.type = 'range';
@@ -412,7 +418,7 @@ export class Hud {
     tips.addEventListener('change', () => changed({ tips: tips.checked }));
     const row = el('label', 'hud-settings-row hud-settings-check', panel);
     row.append(tips);
-    el('span', 'hud-settings-label', row).textContent = 'Help tips';
+    el('span', 'hud-settings-label', row).textContent = 'Conseils';
     // A focused control would swallow the hotkeys and the arrow-key panning.
     for (const control of [quality, volume, tips]) control.addEventListener('change', () => control.blur());
     return auto;
@@ -440,9 +446,19 @@ export class Hud {
 
   private renderBar(actions: Action[]): void {
     this.actions = actions;
-    const signature = JSON.stringify(actions);
-    if (signature === this.barSignature) return;
+    // Progress moves every tick: rebuilding the buttons for it would drop hover and clicks.
+    const signature = JSON.stringify(actions, (key, value: unknown) => (key === 'progress' ? undefined : value));
+    if (signature !== this.barSignature) this.buildBar(actions, signature);
+    actions.forEach((action, i) => {
+      const fill = this.barFills[i]!;
+      fill.hidden = action.progress === undefined;
+      fill.style.width = `${(action.progress ?? 0) * 100}%`;
+    });
+  }
+
+  private buildBar(actions: Action[], signature: string): void {
     this.barSignature = signature;
+    this.barFills = [];
     this.bar.replaceChildren();
     this.bar.hidden = actions.length === 0;
     for (const action of actions) {
@@ -461,6 +477,7 @@ export class Hud {
       el('span', 'hud-action-label', button).textContent = action.label;
       el('span', 'hud-action-key', button).textContent = action.key;
       el('span', 'hud-action-cost', button).textContent = costText(action.cost);
+      this.barFills.push(el('span', 'hud-action-progress', button));
       button.addEventListener('click', () => this.handlers.onAction(action));
     }
   }

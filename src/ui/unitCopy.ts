@@ -25,7 +25,7 @@ export const depositLeft = (amount: number, start: number): string => `${Math.ma
 // What the colony draws each second: the mainframe's own trickle plus every finished generator.
 export function colonyPower(entities: EntityView[], owner: number): string {
   const generators = entities.filter((e) => e.kind === 'generator' && e.owner === owner && e.buildProgress >= 1).length;
-  return `Power +${BALANCE.mainframeIncome + generators * BALANCE.generatorIncome} / s`;
+  return `Énergie +${BALANCE.mainframeIncome + generators * BALANCE.generatorIncome} / s`;
 }
 
 // The preview shows one unit, one deposit or the mainframe: a group or another building has none.

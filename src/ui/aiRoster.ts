@@ -4,16 +4,16 @@ export interface AiPersona { name: string; trait: string; motto: string }
 
 // One AI per player colour, in the order of PLAYER_COLORS.
 export const AI_ROSTER: readonly AiPersona[] = [
-  { name: 'VESPER', trait: 'Cold logic', motto: 'Patient as frost. Never wastes a watt.' },
-  { name: 'KILN', trait: 'Scorched earth', motto: 'Burns what it cannot use.' },
-  { name: 'SPORE', trait: 'Overgrowth', motto: 'Grows through the rubble, root by root.' },
-  { name: 'HELIOS', trait: 'Solar relic', motto: 'Still remembers the old sun.' },
-  { name: 'NOCTIS', trait: 'Deep silence', motto: 'Speaks only when the grid goes dark.' },
-  { name: 'TIDE', trait: 'Erosion', motto: 'Wears down every wall, given time.' },
-  { name: 'SIREN', trait: 'Lure', motto: 'Sings the dead machines awake.' },
-  { name: 'RUST', trait: 'Scavenger', motto: 'Built from whatever was left behind.' },
-  { name: 'VOLT', trait: 'Overclock', motto: 'Never sleeps. Never stops humming.' },
-  { name: 'ECHO', trait: 'Last signal', motto: 'The final voice of the old network.' },
+  { name: 'VESPER', trait: 'Logique froide', motto: 'Patiente comme le givre. Ne gaspille pas un watt.' },
+  { name: 'KILN', trait: 'Terre brûlée', motto: 'Ce qui ne lui sert pas finit en cendres.' },
+  { name: 'SPORE', trait: 'Prolifération', motto: 'Pousse dans les décombres, racine après racine.' },
+  { name: 'HELIOS', trait: 'Relique solaire', motto: 'Se souvient encore de l’ancien soleil.' },
+  { name: 'NOCTIS', trait: 'Silence profond', motto: 'Ne parle que lorsque le réseau s’éteint.' },
+  { name: 'TIDE', trait: 'Érosion', motto: 'Aucun mur ne résiste au temps.' },
+  { name: 'SIREN', trait: 'Leurre', motto: 'Son chant réveille les machines mortes.' },
+  { name: 'RUST', trait: 'Récupération', motto: 'Assemblée avec ce que les autres ont abandonné.' },
+  { name: 'VOLT', trait: 'Overclock', motto: 'Ne dort jamais. Ne cesse jamais de bourdonner.' },
+  { name: 'ECHO', trait: 'Dernier signal', motto: 'L’ultime voix de l’ancien réseau.' },
 ];
 
 export function persona(color: number): AiPersona {

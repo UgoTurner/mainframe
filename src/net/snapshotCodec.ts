@@ -30,18 +30,18 @@ function at<T>(list: readonly T[], i: number): T {
   return list[i]!;
 }
 
-interface Quantised { kind: number; owner: number; x: number; y: number; hp: number; progress: number; amount: number; loop: number; queueLength: number; orderType: number }
+interface Quantised { kind: number; owner: number; x: number; y: number; hp: number; progress: number; amount: number; loop: number; queueLength: number; queueKind: number; queueProgress: number; orderType: number }
 
 function quantise(e: EntityView): Quantised {
   return {
     kind: indexOf(KINDS, e.kind), owner: e.owner, x: qPos(e.x), y: qPos(e.y), hp: qUp(e.hp),
     progress: qProgress(e.buildProgress), amount: qUp(e.amount), loop: indexOf(LOOPS, e.loop),
-    queueLength: e.queueLength, orderType: indexOf(ORDER_TYPES, e.orderType),
+    queueLength: e.queueLength, queueKind: indexOf(LOOPS, e.queueKind), queueProgress: qProgress(e.queueProgress), orderType: indexOf(ORDER_TYPES, e.orderType),
   };
 }
 
 const staticSame = (a: Quantised, b: Quantised) =>
-  a.kind === b.kind && a.owner === b.owner && a.progress === b.progress && a.amount === b.amount && a.loop === b.loop && a.queueLength === b.queueLength;
+  a.kind === b.kind && a.owner === b.owner && a.progress === b.progress && a.amount === b.amount && a.loop === b.loop && a.queueLength === b.queueLength && a.queueKind === b.queueKind && a.queueProgress === b.queueProgress;
 
 function writeHeader(w: ByteWriter, snap: Snapshot): void {
   w.varuint(snap.tick).u8(indexOf(PHASES, snap.phase)).varuint(snap.phaseEndsTick).varuint(snap.waveNumber);
@@ -63,7 +63,9 @@ function writePipe(w: ByteWriter, p: PlayerState): void {
 const readPipe = (r: ByteReader) => ({ pipeLinked: r.varuint(), pipeTotal: r.varuint(), pipeGap: r.varuint(), pipeCut: r.u8() === 1 });
 
 function writeFullEntity(w: ByteWriter, id: number, q: Quantised): void {
-  w.varuint(id).u8(q.kind).u8(q.owner).u16(q.x).u16(q.y).u16(q.hp).u8(q.progress).u16(q.amount).u8(q.loop).varuint(q.queueLength).u8(q.orderType);
+  w.varuint(id).u8(q.kind).u8(q.owner).u16(q.x).u16(q.y).u16(q.hp).u8(q.progress).u16(q.amount).u8(q.loop).varuint(q.queueLength);
+  if (q.queueLength > 0) w.u8(q.queueKind).u8(q.queueProgress);
+  w.u8(q.orderType);
 }
 
 function writeEvent(w: ByteWriter, e: SimEvent): void {
@@ -126,8 +128,10 @@ export class SnapshotEncoder {
 
 function readFullEntity(r: ByteReader): EntityView {
   const id = r.varuint(), kind = at(KINDS, r.u8()), owner = r.u8(), x = r.u16() / 100, y = r.u16() / 100, hp = r.u16();
-  const progress = r.u8(), amount = r.u16(), loop = at(LOOPS, r.u8()), queueLength = r.varuint(), orderType = at(ORDER_TYPES, r.u8());
-  return { id, kind, owner, x, y, hp, maxHp: BALANCE.kinds[kind].hp, buildProgress: progress / 255, amount, loop, queueLength, orderType };
+  const progress = r.u8(), amount = r.u16(), loop = at(LOOPS, r.u8()), queueLength = r.varuint();
+  const queueKind = queueLength > 0 ? at(LOOPS, r.u8()) : null, queueProgress = queueLength > 0 ? r.u8() / 255 : 0;
+  const orderType = at(ORDER_TYPES, r.u8());
+  return { id, kind, owner, x, y, hp, maxHp: BALANCE.kinds[kind].hp, buildProgress: progress / 255, amount, loop, queueLength, queueKind, queueProgress, orderType };
 }
 
 function readEvent(r: ByteReader): SimEvent {

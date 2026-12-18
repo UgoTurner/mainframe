@@ -6,12 +6,12 @@ import type { PlayerState } from '../sim/types';
 export type TipId = 'select' | 'harvest' | 'build' | 'loop' | 'raid' | 'relay';
 
 export const TIP_TEXT: Record<TipId, string> = {
-  select: 'Click a Worker, or drag a box to select several.',
-  harvest: 'Right-click a scrap pile to harvest materials.',
-  build: 'Keys 1 to 5: pick a building, then click the ground to place it.',
-  loop: 'Key 3: loop production. Right-click the ground: rally point.',
-  raid: 'The Smog has lifted. Build Pipewelders at the mainframe and lay your pipeline to the Mothership.',
-  relay: 'Click your Sacred Relay to see your line: linked segments and distance left to the Mothership.',
+  select: 'Cliquez sur un Worker, ou tracez un cadre pour en sélectionner plusieurs.',
+  harvest: 'Clic droit sur un tas de ferraille pour en extraire des matériaux.',
+  build: 'Touches 1 à 5 : choisissez une structure, puis cliquez au sol pour la déployer.',
+  loop: 'Touche 3 : production en boucle. Clic droit au sol : point de ralliement.',
+  raid: 'Le Smog s’est levé. Assemblez des Pipewelders au mainframe et soudez votre pipeline jusqu’au Mothership pour lancer l’upload.',
+  relay: 'Cliquez sur votre Sacred Relay pour inspecter la ligne : segments connectés et distance restante jusqu’au Mothership.',
 };
 
 const TIPS_KEY = 'mainframe.tips';

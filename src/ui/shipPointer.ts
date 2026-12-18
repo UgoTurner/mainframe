@@ -28,7 +28,7 @@ export class ShipPointer {
     this.el = document.createElement('button');
     this.el.className = 'hud-ship-pointer';
     this.el.dataset.testid = 'ship-pointer';
-    this.el.title = 'The Mothership';
+    this.el.title = 'Le Mothership';
     this.el.innerHTML = '<span class="hud-ship-arrow"></span><span class="hud-ship-label">MOTHERSHIP</span>';
     this.el.hidden = true;
     this.el.addEventListener('click', onClick);

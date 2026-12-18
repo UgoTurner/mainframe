@@ -55,7 +55,7 @@ function stressLayout(n: number): RenderEntity[] {
     const x = STRESS_RADIUS + (i % perRow) * STRESS_SPACING, y = STRESS_RADIUS + Math.floor(i / perRow) * STRESS_SPACING;
     return {
       id: i + 1, kind: MOBILE[i % MOBILE.length]!, owner: i % 2, x, y, prevX: x, prevY: y,
-      hp: 1, maxHp: 1, buildProgress: 1, amount: 0, loop: null, queueLength: 0, orderType: null,
+      hp: 1, maxHp: 1, buildProgress: 1, amount: 0, loop: null, queueLength: 0, queueKind: null, queueProgress: 0, orderType: null,
     };
   });
 }
@@ -65,7 +65,7 @@ function depositGrid(): RenderEntity[] {
     const x = MAP_SIZE / 2 + (variant - 1) * HEAP_SPACING, y = BUILDINGS_Z + tier * HEAP_SPACING;
     return {
       id: 3 * (tier + 1) + variant, kind: 'deposit' as Kind, owner: NEUTRAL, x, y, prevX: x, prevY: y,
-      hp: 0, maxHp: 0, buildProgress: 1, amount: BALANCE.depositAmount, loop: null, queueLength: 0, orderType: null,
+      hp: 0, maxHp: 0, buildProgress: 1, amount: BALANCE.depositAmount, loop: null, queueLength: 0, queueKind: null, queueProgress: 0, orderType: null,
     };
   }));
 }
@@ -87,7 +87,7 @@ function layout(): RenderEntity[] {
         const cx = n > 0 ? x : x + w / 2, cy = n > 0 ? z : z + depth / 2;
         entities.push({
           id: entities.length + 1, kind, owner, x: cx, y: cy, prevX: cx, prevY: cy,
-          hp: 1, maxHp: 1, buildProgress: 1, amount: kind === 'deposit' ? BALANCE.depositAmount : 0, loop: null, queueLength: 0, orderType: null,
+          hp: 1, maxHp: 1, buildProgress: 1, amount: kind === 'deposit' ? BALANCE.depositAmount : 0, loop: null, queueLength: 0, queueKind: null, queueProgress: 0, orderType: null,
         });
         x += w + GAP;
       });

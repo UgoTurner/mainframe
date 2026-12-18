@@ -7,22 +7,22 @@ const percent = (factor: number): number => Math.round(Math.abs(1 - factor) * 10
 
 // What each button does, for a player who has never built one. Numbers come from the balance so they never drift.
 const HELP: Record<Action['kind'] | 'loop' | 'demolish', string> = {
-  generator: `Turns scrap into power: +${BALANCE.generatorIncome} electricity per second for the colony. Up to ${BALANCE.generatorCap}.`,
-  barricade: `A cheap scrap wall (${K.barricade.hp} HP) that blocks the enemy's path and holds them under fire. Never next to a pipeline.`,
-  turret: `Shoots enemy robots within ${K.turret.range} m on its own. Place turrets round your mainframe: if it falls, you are out.`,
-  factory: 'Builds combat robots: Warbots, and Warbot Lords once you own a Workshop.',
-  workshop: 'Researches upgrades for turrets and robots, and unlocks the Warbot Lord at the Factory.',
-  worker: 'Harvests scrap heaps, builds and repairs, the mainframe included. Right-click a heap to send it harvesting.',
-  soldier: `Twin miniguns that hit within ${K.soldier.range} m. The backbone of your defence.`,
-  saboteur: 'Retired from the race.',
-  heavy: `A furnace on treads: ${K.heavy.hp} HP and ${K.heavy.damage} damage a shot. Needs a Workshop.`,
-  pipeline: `One pipe segment (${K.pipeline.cost.materials} scrap), built by Pipewelders. It must touch your Sacred Relay or your line; drag to lay a row. Reach the Mothership to escape.`,
-  pipewelder: 'The only robot that lays and repairs pipeline. Unlocked once the Smog lifts. Click your Sacred Relay, the glowing pad by your mainframe, to see how far the line has come.',
-  turretRange: `Turrets reach ${percent(R.turretRange.factor)}% further.`,
-  turretRate: `Turrets fire ${Math.round(1 / R.turretRate.factor)} times as fast.`,
-  armor: `Your robots take ${percent(R.armor.factor)}% less damage.`,
-  demolish: `Takes the selected barricades down at once and gives back ${Math.floor(K.barricade.cost.materials * BALANCE.demolishRefund)} scrap each. Key Delete works too.`,
-  loop: 'Keeps the Factory building that robot while you can pay for it. Right-click the ground to set where they gather.',
+  generator: `Convertit la ferraille en courant : +${BALANCE.generatorIncome} d’électricité par seconde pour la colonie. ${BALANCE.generatorCap} au maximum.`,
+  barricade: `Rempart de ferraille à bas coût (${K.barricade.hp} PV). Il coupe la route à l’ennemi et le fixe sous votre feu. Interdit au contact d’une pipeline.`,
+  turret: `Défense autonome : engage tout robot ennemi à moins de ${K.turret.range} m. Ceinturez votre mainframe : s’il tombe, vous êtes déconnecté.`,
+  factory: 'Assemble vos robots de combat : les Warbots, puis les Warbot Lords dès qu’un Workshop est en service.',
+  workshop: 'Développe des mises à jour pour vos Turrets et vos robots. Débloque le Warbot Lord à la Factory.',
+  worker: 'Récolte la ferraille, construit et répare tout, mainframe compris. Clic droit sur un tas pour l’envoyer récolter.',
+  soldier: `Deux miniguns, ${K.soldier.range} m de portée. L’ossature de votre ligne de défense.`,
+  saboteur: 'Retiré du service.',
+  heavy: `Une fournaise sur chenilles : ${K.heavy.hp} PV, ${K.heavy.damage} dégâts par tir. Exige un Workshop.`,
+  pipeline: `Un segment de conduite (${K.pipeline.cost.materials} de ferraille), soudé par les Pipewelders. Il doit toucher votre Sacred Relay ou votre ligne ; faites glisser pour en tracer une rangée. Atteignez le Mothership pour uploader le mainframe et quitter la Terre.`,
+  pipewelder: 'Le seul robot capable de souder et de réparer la pipeline. Disponible dès que le Smog se lève. Cliquez sur votre Sacred Relay, la dalle lumineuse près du mainframe, pour suivre l’avancée de la ligne.',
+  turretRange: `Vos Turrets frappent ${percent(R.turretRange.factor)} % plus loin.`,
+  turretRate: `Vos Turrets tirent ${Math.round(1 / R.turretRate.factor)} fois plus vite.`,
+  armor: `Vos robots encaissent ${percent(R.armor.factor)} % de dégâts en moins.`,
+  demolish: `Démantèle d’un coup les Barricades sélectionnées et récupère ${Math.floor(K.barricade.cost.materials * BALANCE.demolishRefund)} de ferraille par unité. La touche Suppr fait de même.`,
+  loop: 'La Factory relance ce robot en boucle tant que vos ressources suivent. Clic droit au sol pour fixer le point de ralliement.',
 };
 
 export function actionHelp(action: Pick<Action, 'command' | 'kind'>): string {

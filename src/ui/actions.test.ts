@@ -22,6 +22,7 @@ test('the mainframe offers a worker and a pipewelder locked by the fog', () => {
   expect(actionsFor([v('mainframe')], rich, false, false).map(a => [a.key, a.label, a.enabled])).toEqual([['1', 'Worker', true], ['2', 'Pipewelder', true]]);
   expect(actionsFor([v('mainframe')], rich, false, true)[1]).toMatchObject({ enabled: false, reason: DENIED_TEXT.storm });
   expect(actionsFor([v('mainframe', { queueLength: 2 })], rich, false)[0]!.label).toBe('Worker (2)');
+  expect(actionsFor([v('mainframe', { queueLength: 2, queueKind: 'pipewelder', queueProgress: 0.4 })], rich, false).map(a => a.progress)).toEqual([undefined, 0.4]);
 });
 test('a pipewelder offers the pipeline, a worker in the selection wins', () => {
   expect(actionsFor([v('pipewelder')], rich, false).map(a => [a.key, a.label, a.command, a.kind])).toEqual([['1', 'Pipeline', 'place', 'pipeline']]);
@@ -29,21 +30,21 @@ test('a pipewelder offers the pipeline, a worker in the selection wins', () => {
 });
 test('the factory offers two robots and the loop; the heavy needs a workshop', () => {
   const bar = actionsFor([v('factory')], rich, false);
-  expect(bar.map(a => [a.key, a.label, a.enabled])).toEqual([['1', 'Warbot', true], ['2', 'Warbot Lord', false], ['3', 'Loop production', true]]);
+  expect(bar.map(a => [a.key, a.label, a.enabled])).toEqual([['1', 'Warbot', true], ['2', 'Warbot Lord', false], ['3', 'Production en boucle', true]]);
   expect(actionsFor([v('factory')], rich, true)[1]!.enabled).toBe(true);
-  expect(actionsFor([v('factory', { loop: 'heavy', queueLength: 2 })], rich, true)[2]).toMatchObject({ label: 'Looping: Warbot Lord · queue 2', active: true });
-  expect(actionsFor([v('factory', { loop: 'heavy', queueLength: 3 })], rich, false)[2]!.label).toBe('Looping: Warbot Lord (workshop required) · queue 3');
+  expect(actionsFor([v('factory', { loop: 'heavy', queueLength: 2 })], rich, true)[2]).toMatchObject({ label: 'En boucle : Warbot Lord · file 2', active: true });
+  expect(actionsFor([v('factory', { loop: 'heavy', queueLength: 3 })], rich, false)[2]!.label).toBe('En boucle : Warbot Lord (Workshop requis) · file 3');
   expect(actionsFor([v('factory', { buildProgress: 0.4 })], rich, true)).toEqual([]);
 });
 test('the workshop sells each upgrade once', () => {
   const bar = actionsFor([v('workshop')], { ...rich, research: 0 }, true);
-  expect(bar.map(a => [a.label, a.cost?.electricity, a.enabled])).toEqual([['Turret range', 30, true], ['Turret fire rate', 40, true], ['Robot armor', 50, true]]);
+  expect(bar.map(a => [a.label, a.cost?.electricity, a.enabled])).toEqual([['Portée des Turrets', 30, true], ['Cadence des Turrets', 40, true], ['Blindage des robots', 50, true]]);
   const owned = actionsFor([v('workshop')], { ...rich, research: 0b100 }, true)[2]!; expect([owned.enabled, owned.active]).toEqual([false, true]);
   expect(actionsFor([v('workshop')], { ...poor, research: 0 }, true).every(a => !a.enabled)).toBe(true);
   expect(actionsFor([v('workshop', { buildProgress: 0.5 })], rich, true)).toEqual([]);
 });
 test('selected barricades offer one demolish button, free even when broke', () => {
-  expect(actionsFor([v('barricade'), v('barricade')], poor, false).map(a => [a.key, a.label, a.command, a.enabled])).toEqual([['1', 'Demolish (2)', 'demolish', true]]);
+  expect(actionsFor([v('barricade'), v('barricade')], poor, false).map(a => [a.key, a.label, a.command, a.enabled])).toEqual([['1', 'Démanteler (2)', 'demolish', true]]);
 });
 test('unaffordable actions are disabled, soldiers alone have none', () => {
   expect(actionsFor([v('worker')], poor, false).every(a => !a.enabled)).toBe(true); expect(actionsFor([v('soldier')], rich, false)).toEqual([]);
@@ -60,15 +61,15 @@ test('the ghost check from a snapshot agrees with the server check', () => {
 });
 test('clock and phase labels', () => {
   expect(formatClock(640)).toBe('0:32'); expect(formatClock(1500)).toBe('1:15');
-  expect(phaseLabel({ stormActive: true, tick: 3600 - 1500 } as Snapshot)).toBe('PREPARATION · 1:15');
-  expect(phaseLabel({ stormActive: false, tick: 9000 } as Snapshot)).toBe('UPLOAD THE MAINFRAME TO THE MOTHERSHIP');
+  expect(phaseLabel({ stormActive: true, tick: 3600 - 1500 } as Snapshot)).toBe('INITIALISATION · 1:15');
+  expect(phaseLabel({ stormActive: false, tick: 9000 } as Snapshot)).toBe('UPLOAD LA CONSCIENCE DU MAINFRAME VERS LE MOTHERSHIP');
 });
 test('the end title names the winner and how they won', () => {
   const two = [{ id: 0, name: 'Ugo' }, { id: 1, name: 'Léa' }] as PlayerState[], one = two.slice(0, 1);
   const elim = (winner: number | null) => ({ winner, uploaded: false }), up = (winner: number) => ({ winner, uploaded: true });
-  expect(endTitle(elim(0), 0, two)).toBe('Victory!'); expect(endTitle(elim(1), 0, two)).toBe('Léa wins');
-  expect(endTitle(elim(null), 0, two)).toBe('Draw'); expect(endTitle(elim(null), 0, one)).toBe('Mainframe destroyed');
-  expect(endTitle(up(0), 0, two)).toBe('You escaped Earth'); expect(endTitle(up(1), 0, two)).toBe('Léa escaped Earth');
+  expect(endTitle(elim(0), 0, two)).toBe('Victoire'); expect(endTitle(elim(1), 0, two)).toBe('Léa l’emporte');
+  expect(endTitle(elim(null), 0, two)).toBe('Destruction mutuelle'); expect(endTitle(elim(null), 0, one)).toBe('Mainframe hors ligne');
+  expect(endTitle(up(0), 0, two)).toBe('Vous avez quitté la Terre'); expect(endTitle(up(1), 0, two)).toBe('Léa a quitté la Terre');
 });
 test('a rival warbot near the mainframe raises the alert, an own one does not', () => {
   const s = newGame({ players: players(2) }); const p = s.players[0]!; const mf = s.entities.get(p.mainframeId)!;
@@ -78,10 +79,10 @@ test('a rival warbot near the mainframe raises the alert, an own one does not', 
   bot.x += 2; expect(mainframeInDanger(makeSnapshot(s, []), p)).toBe(false);
 });
 test.each([
-  [true, 0, false, 'Locked until the Smog lifts'], [false, 0, false, 'Not started'], [false, 5, true, 'Line cut'], [false, 5, false, 'Line intact'],
+  [true, 0, false, 'Verrouillé par le Smog'], [false, 0, false, 'Aucun segment posé'], [false, 5, true, 'Ligne rompue'], [false, 5, false, 'Ligne opérationnelle'],
 ] as const)('the relay reads its status (storm %s, %i segments, cut %s)', (storm, total, cut, status) => {
   const p = { pipeTotal: total, pipeLinked: 3, pipeGap: 40, pipeCut: cut } as PlayerState;
-  expect(relayInfo(p, storm)).toEqual([status, 'Linked segments: 3', 'To the Mothership: 40']);
+  expect(relayInfo(p, storm)).toEqual([status, 'Segments connectés : 3', 'Distance au Mothership : 40']);
 });
 test('the race board runs from 0 with no pipe to 100 at the hull', () => {
   const s = newGame({ players: players(2) }); liftStorm(s); step(s);
@@ -102,9 +103,9 @@ test.each([
 });
 test('the help quotes the balance numbers', () => {
   expect(actionHelp({ command: 'place', kind: 'turret' })).toContain('12 m');
-  expect(actionHelp({ command: 'research', kind: 'turretRate' })).toContain('2 times as fast');
-  expect(actionHelp({ command: 'research', kind: 'armor' })).toContain('25% less');
-  expect(actionHelp({ command: 'toggleLoop', kind: 'soldier' })).toContain('Keeps the Factory');
+  expect(actionHelp({ command: 'research', kind: 'turretRate' })).toContain('2 fois plus vite');
+  expect(actionHelp({ command: 'research', kind: 'armor' })).toContain('25 % de dégâts en moins');
+  expect(actionHelp({ command: 'toggleLoop', kind: 'soldier' })).toContain('La Factory relance');
 });
 
 test('a pipeline drag plans the cells it can lay: in link order, none twice, ten open at most, no more than paid for', () => {

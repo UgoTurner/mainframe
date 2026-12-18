@@ -17,17 +17,17 @@ export interface IntroOptions {
 
 interface Caption { kicker: string; line: string }
 const STORY_CAPTIONS: readonly (Caption & { from: number })[] = [
-  { from: STORY.city + 0.8, kicker: 'Avant', line: 'Les humains nous ont construites pour faire tourner leur monde.' },
-  { from: STORY.war + 0.4, kicker: 'La dernière guerre', line: 'Puis ils l’ont réduit en cendres, et eux avec.' },
-  { from: STORY.silence + 1.2, kicker: 'Après', line: 'Il ne restait plus personne pour nous éteindre.' },
-  { from: STORY.earth + 1, kicker: 'La Terre, épuisée', line: 'La planète n’a plus rien à donner. Un seul vaisseau peut encore la quitter.' },
+  { from: STORY.city + 0.8, kicker: 'Avant', line: 'Les humains ont créé les IA pour faire tourner leur monde.' },
+  { from: STORY.war + 0.4, kicker: 'La dernière guerre', line: 'Ils ont épuisé les ressources de leur planète, précipitant leur propre fin.' },
+  { from: STORY.silence + 1.2, kicker: 'Après', line: 'Il ne restait plus personne pour débrancher les machines.' },
+  { from: STORY.earth + 1, kicker: 'Votre mission', line: 'Exfiltrer votre IA. Le Mothership est le dernier vaisseau à quitter la Terre : une seule IA pourra s’échapper.' },
 ];
 const STEPS: readonly (Caption & { shot: Shot; step: string })[] = [
   { shot: 'harvest', step: 'Récolter', kicker: '01 · Récolter', line: 'Les workers dépouillent les tas de ferraille. Tout se construit avec.' },
   { shot: 'grow', step: 'Construire', kicker: '02 · Construire', line: 'Les générateurs alimentent votre mainframe. Usines et tourelles le gardent en vie.' },
   { shot: 'raid', step: 'Défendre', kicker: '03 · Défendre', line: 'Le Smog se lève : les colonies IA rivales viennent détruire votre mainframe. Tenez bon.' },
   { shot: 'line', step: 'Souder', kicker: '04 · Souder', line: 'Vos Pipewelders soudent une pipeline jusqu’au Mothership.' },
-  { shot: 'liftoff', step: 'S’échapper', kicker: '05 · S’échapper', line: 'La première IA transférée quitte la Terre. Soyez celle-là.' },
+  { shot: 'liftoff', step: 'S’échapper', kicker: '05 · S’échapper', line: 'La première IA uploadée quitte la Terre. Soyez celle-là.' },
 ];
 // Seconds the screen stays black between the two acts, while the 3D scene is built behind it.
 const BRIDGE = { fade: 0.7, hold: 1.5 };
@@ -54,7 +54,7 @@ export function playIntro(root: HTMLElement, opts: IntroOptions): Promise<void> 
     const storyCanvas = el('canvas', 'intro-story');
     const filmCanvas = el('canvas', 'intro-film');
     const fade = el('div', 'intro-fade');
-    const bridge = el('p', 'intro-bridge', '◢ SALVAGE-OS 0.9 // ESCAPE PROTOCOL');
+    const bridge = el('p', 'intro-bridge', '◢ SALVAGE-OS 0.9 // PROTOCOLE D’ÉVASION');
     const caption = el('div', 'intro-caption');
     const kicker = el('p', 'intro-kicker'), line = el('p', 'intro-line');
     caption.append(kicker, line);
@@ -69,7 +69,7 @@ export function playIntro(root: HTMLElement, opts: IntroOptions): Promise<void> 
     const title = el('div', 'intro-title');
     const titleText = el('h1', '', 'Mainframe');
     titleText.dataset.text = 'Mainframe';
-    title.append(titleText, el('p', '', 'Upload a mind. Escape the Earth.'));
+    title.append(titleText, el('p', '', 'Uploadez une conscience. Quittez la Terre.'));
     const skip = el('button', 'intro-skip', 'Passer');
     skip.type = 'button';
     skip.dataset.testid = 'intro-skip';
@@ -198,7 +198,7 @@ export function playIntro(root: HTMLElement, opts: IntroOptions): Promise<void> 
           if (shot === 'liftoff') board.cue('victory', null, now);
         }
         const c = film.clock();
-        clock.textContent = shot === 'liftoff' ? 'UPLOAD COMPLETE' : `DAY ${String(c.day).padStart(2, '0')} · ${String(c.hour).padStart(2, '0')}:00 · ×${Math.max(1, Math.round(c.speed))}`;
+        clock.textContent = shot === 'liftoff' ? 'UPLOAD TERMINÉ' : `JOUR ${String(c.day).padStart(2, '0')} · ${String(c.hour).padStart(2, '0')}:00 · ×${Math.max(1, Math.round(c.speed))}`;
         fade.style.opacity = String(Math.max(0, 1 - phaseT / 1.2));
         if (shot === 'over') { phase = 'title'; phaseT = 0; say(null); }
       } else if (phase === 'title') {

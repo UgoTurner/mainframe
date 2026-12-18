@@ -14,11 +14,11 @@ const HOST_NOT_FOUND_MS = 15_000;
 // Frames longer than this (a background tab) would make the animations jump.
 const MAX_FRAME_MS = 100;
 
-const INSECURE_TEXT = 'Insecure connection: open the game over HTTPS (or on localhost) to play with others.';
+const INSECURE_TEXT = 'Connexion non sécurisée : ouvrez le jeu en HTTPS (ou sur localhost) pour jouer à plusieurs.';
 
-const REFUSED_TEXT = { full: 'The game is full', started: 'The game has already started' } as const;
+const REFUSED_TEXT = { full: 'Partie complète', started: 'Partie déjà lancée' } as const;
 
-const BOT_PROFILE_TEXT: Record<BotProfile, string> = { passive: 'Passive', defender: 'Defender', aggressor: 'Aggressor' };
+const BOT_PROFILE_TEXT: Record<BotProfile, string> = { passive: 'Passif', defender: 'Défenseur', aggressor: 'Agresseur' };
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, className: string, text?: string): HTMLElementTagNameMap[K] {
   const node = document.createElement(tag);
@@ -83,15 +83,15 @@ export class Home {
 
     const head = el('header', 'home-head');
     const brand = el('div', 'home-brand');
-    brand.append(el('p', 'home-kicker', '◢ SALVAGE-OS 0.9 // GRID STATUS: OFFLINE'));
+    brand.append(el('p', 'home-kicker', '◢ SALVAGE-OS 0.9 // RÉSEAU : HORS LIGNE'));
     const title = el('h1', 'home-title', 'Mainframe');
     title.dataset.text = 'Mainframe';
-    const replay = testId(el('button', 'home-intro', '▸ Replay the briefing'), 'intro');
+    const replay = testId(el('button', 'home-intro', '▸ Revoir le briefing'), 'intro');
     replay.type = 'button';
     replay.addEventListener('click', () => handlers.onIntro());
-    brand.append(title, el('p', 'home-tagline', 'The old world burned. The machines remember. Upload a mind into the Mothership and escape the Earth.'), replay);
+    brand.append(title, el('p', 'home-tagline', 'Les humains ont détruit la Terre. Sauvez votre IA : uploadez sa conscience dans le Mothership et quittez cette planète désolée.'), replay);
     const readout = el('dl', 'home-readout');
-    for (const [k, v] of [['Sector', '07 · Ash Flats'], ['Radiation', '3.2 mSv/h'], ['Smog front', '14 km · closing']]) {
+    for (const [k, v] of [['Secteur', '07 · Ash Flats'], ['Radiations', '3,2 mSv/h'], ['Front du Smog', '14 km · en approche']]) {
       readout.append(el('dt', '', k), el('dd', '', v));
     }
     head.append(brand, readout);
@@ -104,7 +104,7 @@ export class Home {
     const dossier = el('section', 'home-panel home-dossier');
     const dossierHead = el('div', 'panel-head');
     const index = el('span', 'panel-index');
-    dossierHead.append(el('span', '', 'AI core // designation'), index);
+    dossierHead.append(el('span', '', 'Noyau IA // désignation'), index);
     const chamber = el('div', 'dossier-chamber');
     const avatarCanvas = el('canvas', 'dossier-avatar');
     chamber.append(el('div', 'chamber-ring chamber-ring-outer'), el('div', 'chamber-ring chamber-ring-inner'), avatarCanvas);
@@ -117,13 +117,13 @@ export class Home {
     const pipeCanvas = el('canvas', 'dossier-pipe');
     this.pipe = new EnergyPipe(pipeCanvas);
     const pipeLabel = el('div', 'pipe-label');
-    pipeLabel.append(el('span', '', 'Energy line'), el('span', 'pipe-flow', '◀◀ flow to core'));
+    pipeLabel.append(el('span', '', 'Ligne d’énergie'), el('span', 'pipe-flow', '◀◀ flux vers le noyau'));
     dossier.append(el('div', 'hazard'), dossierHead, chamber, identity, pipeLabel, pipeCanvas);
     this.dossier = { name, trait, motto, index };
 
     // The console: who you are, which AI, and the way into a game.
     const controls = el('section', 'home-panel home-console');
-    const operator = el('label', 'home-field', 'Operator');
+    const operator = el('label', 'home-field', 'Opérateur');
     const input = testId(el('input', 'home-name-input'), 'name');
     input.type = 'text';
     input.maxLength = MAX_NAME_LENGTH;
@@ -138,7 +138,7 @@ export class Home {
     operator.append(input);
 
     const gridHead = el('div', 'panel-head');
-    gridHead.append(el('span', '', 'Select AI core'), el('span', 'panel-index', `${pad(AI_ROSTER.length)} online`));
+    gridHead.append(el('span', '', 'Sélection du noyau IA'), el('span', 'panel-index', `${pad(AI_ROSTER.length)} sur le réseau`));
     const grid = el('div', 'home-ai-grid');
     AI_ROSTER.forEach((ai, i) => {
       const tile = testId(el('button', 'ai-tile'), `color-${i}`);
@@ -169,10 +169,10 @@ export class Home {
     // WebRTC needs a secure context, so a plain-HTTP LAN address can only run solo.
     const online = window.isSecureContext;
     if (opts.roomCode === null) {
-      button('Create game', 'create', () => handlers.onCreate(), true).disabled = !online;
-      if (opts.debug) button('Solo game', 'solo', () => handlers.onSolo());
+      button('Créer une partie', 'create', () => handlers.onCreate(), true).disabled = !online;
+      if (opts.debug) button('Partie solo', 'solo', () => handlers.onSolo());
     } else {
-      button(`Join game ${opts.roomCode}`, 'join', () => handlers.onJoin(), true).disabled = !online;
+      button(`Rejoindre ${opts.roomCode}`, 'join', () => handlers.onJoin(), true).disabled = !online;
     }
     if (!online) this.actions.append(testId(el('p', 'lobby-status', INSECURE_TEXT), 'insecure'));
 
@@ -279,7 +279,7 @@ export class Home {
     const ai = persona(color);
     this.container.style.setProperty('--ai', aiCss(color));
     this.dossier.name.textContent = ai.name;
-    this.dossier.trait.textContent = `Unit ${pad(color + 1)} · ${ai.trait}`;
+    this.dossier.trait.textContent = `Unité ${pad(color + 1)} · ${ai.trait}`;
     this.dossier.motto.textContent = `“${ai.motto}”`;
     this.dossier.index.textContent = `${pad(color + 1)} / ${pad(PLAYER_COLORS.length)}`;
     this.pipe.setColour(color);
@@ -310,7 +310,7 @@ export class Home {
     this.markTaken();
 
     const head = el('div', 'panel-head');
-    head.append(el('span', '', 'Uplink // operators'), el('span', 'panel-index', `${pad(client.lobby.length)} linked`));
+    head.append(el('span', '', 'Uplink // opérateurs'), el('span', 'panel-index', `${pad(client.lobby.length)} connectés`));
     nodes.push(head);
 
     const players = testId(el('ul', 'lobby-players'), 'lobby-players');
@@ -319,8 +319,8 @@ export class Home {
       item.style.setProperty('--tile', aiCss(p.color));
       const name = p.bot ? `${p.name} · ${BOT_PROFILE_TEXT[p.bot].toLowerCase()}` : p.name;
       item.append(sigil(p.color), el('span', 'lobby-name', name), el('span', 'lobby-ai', persona(p.color).name));
-      if (p.host) item.append(el('span', 'lobby-tag', 'host'));
-      if (p.you) item.append(el('span', 'lobby-tag', 'you'));
+      if (p.host) item.append(el('span', 'lobby-tag', 'hôte'));
+      if (p.you) item.append(el('span', 'lobby-tag', 'vous'));
       if (p.bot && botControls) {
         const remove = testId(el('button', 'lobby-remove', '✕'), 'remove-bot');
         remove.type = 'button';
@@ -342,7 +342,7 @@ export class Home {
       select.disabled = client.stage !== 'lobby';
       // The lobby is rebuilt on every change, so the choice is kept here.
       select.addEventListener('change', () => { this.botProfile = select.value as BotProfile; });
-      const add = testId(el('button', 'home-button', 'Add bot'), 'add-bot');
+      const add = testId(el('button', 'home-button', 'Ajouter un bot'), 'add-bot');
       add.type = 'button';
       add.disabled = client.stage !== 'lobby';
       add.addEventListener('click', () => client.addBot(this.botProfile));
@@ -355,21 +355,21 @@ export class Home {
       const field = testId(el('input', 'lobby-link'), 'lobby-link');
       field.readOnly = true;
       field.value = link ?? '';
-      const copy = el('button', 'home-button', 'Copy link');
+      const copy = el('button', 'home-button', 'Copier le lien');
       copy.type = 'button';
       copy.addEventListener('click', () => {
         field.select();
         void navigator.clipboard?.writeText(field.value).catch(() => {});
       });
-      const start = testId(el('button', 'home-button home-button-primary', 'Start game'), 'lobby-start');
+      const start = testId(el('button', 'home-button home-button-primary', 'Lancer la partie'), 'lobby-start');
       start.type = 'button';
       start.disabled = client.stage !== 'lobby';
       start.addEventListener('click', () => this.handlers.onStart());
       const share = el('div', 'lobby-share');
       share.append(field, copy);
-      nodes.push(share, el('p', 'lobby-note', 'You are the host: keep this tab open and visible during the game.'), start);
+      nodes.push(share, el('p', 'lobby-note', 'Vous êtes l’hôte : gardez cet onglet ouvert et visible pendant toute la partie.'), start);
     } else if (session.kind === 'guest' && client.stage === 'lobby') {
-      nodes.push(el('p', 'lobby-note lobby-waiting', 'Waiting for the host…'));
+      nodes.push(el('p', 'lobby-note lobby-waiting', 'En attente de l’hôte…'));
     }
 
     if (client.stage === 'hostLost' || client.stage === 'refused') this.hideLoading();
@@ -377,7 +377,7 @@ export class Home {
     const status = testId(el('p', 'lobby-status'), 'lobby-status');
     let leave: 'home' | 'reconnect' | null = null;
     if (client.stage === 'connecting') {
-      status.textContent = hostNotFound ? 'Host not found. Check the link or try again.' : 'Connecting to the host…';
+      status.textContent = hostNotFound ? 'Hôte introuvable. Vérifiez le lien ou réessayez.' : 'Connexion à l’hôte…';
       if (hostNotFound) leave = 'home';
     } else if (client.stage === 'refused' && client.refusedReason) {
       status.textContent = REFUSED_TEXT[client.refusedReason];

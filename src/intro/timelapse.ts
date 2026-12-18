@@ -11,6 +11,7 @@ import { GONE_S } from '../render/models/race';
 import { accentGain, AUTO_START_LEVEL, QUALITY, QualityGovernor, type QualityLevel } from '../render/quality';
 import { createScene } from '../render/scene';
 import { RimLayer, StormLayer } from '../render/storm';
+import { queueHead } from '../net/protocol';
 import { BALANCE } from '../sim/balance';
 import { isBuilding } from '../sim/state';
 import type { EntityId, Kind, SimEvent } from '../sim/types';
@@ -151,7 +152,7 @@ export function createTimelapse(canvas: HTMLCanvasElement, opts: { color: number
       next.set(e.id, { x, y });
       list.push({
         id: e.id, kind: e.kind, owner: e.owner, x, y, prevX: last.x, prevY: last.y, hp: e.hp, maxHp: e.maxHp,
-        buildProgress: e.buildProgress, amount: e.amount, loop: e.loop, queueLength: e.queue.length, orderType: e.order?.type ?? null,
+        buildProgress: e.buildProgress, amount: e.amount, loop: e.loop, ...queueHead(e), orderType: e.order?.type ?? null,
       });
     }
     drawn = next;

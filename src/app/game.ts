@@ -36,7 +36,7 @@ declare global {
 
 const BACKGROUND_MS = 2000;
 const PIPE_CUT_MS = 3000;
-const ELIMINATED_BASE_TEXT = 'You are eliminated — free camera';
+const ELIMINATED_BASE_TEXT = 'Mainframe hors ligne — caméra libre';
 // Fractions of a model's height.
 const BARREL_HEIGHT = 0.75;
 const MID_HEIGHT = 0.5;
@@ -94,7 +94,7 @@ export function startGame(session: Session, dom: { canvas: HTMLCanvasElement; ov
   const fog = new FogLayer(view.scene, map.size);
   let sight: Sight = sightOf(false, null, [], false);
   const visible = (e: EntityView): boolean => isVisible(sight, e);
-  const eliminatedText = session.kind === 'host' ? `${ELIMINATED_BASE_TEXT} · You are the host: keep this tab open` : ELIMINATED_BASE_TEXT;
+  const eliminatedText = session.kind === 'host' ? `${ELIMINATED_BASE_TEXT} · Vous êtes l’hôte : gardez cet onglet ouvert` : ELIMINATED_BASE_TEXT;
   const focusBase = (): void => {
     const base = map.bases[localPlayer()]!;
     camera.focus(base.x + 0.5, base.y + 0.5);
@@ -196,17 +196,17 @@ export function startGame(session: Session, dom: { canvas: HTMLCanvasElement; ov
     } else if (e.type === 'denied' && e.playerId === localPlayer()) {
       hud.flash(DENIED_TEXT[e.reason], now);
     } else if (e.type === 'stormWarning') {
-      hud.flash('The Smog is thinning…', now);
+      hud.flash('Le Smog se dissipe…', now);
     } else if (e.type === 'stormLifted') {
-      hud.flash('The Smog has lifted: upload the mainframe to the Mothership', now);
+      hud.flash('Le Smog s’est levé : lancez l’upload du mainframe vers le Mothership', now);
     } else if (e.type === 'pipelineCut' && e.playerId === localPlayer()) {
-      hud.flash('⚠ Pipeline cut!', now, PIPE_CUT_MS);
+      hud.flash('⚠ Pipeline coupée !', now, PIPE_CUT_MS);
     } else if (e.type === 'finalStart') {
-      hud.flash('Final wave!', now);
+      hud.flash('Dernier assaut !', now);
     } else if (e.type === 'overrun') {
-      hud.flash('Overrun: the humans are flooding in!', now);
+      hud.flash('Défenses submergées : l’ennemi déferle !', now);
     } else if (e.type === 'eliminated' && e.playerId !== localPlayer()) {
-      hud.flash(`${client.latest?.players[e.playerId]?.name ?? ''} is eliminated`, now);
+      hud.flash(`${client.latest?.players[e.playerId]?.name ?? ''} : mainframe hors ligne`, now);
     }
   });
   client.onEvent((e) => { incoming = e; handleEvent(); });
@@ -226,7 +226,7 @@ export function startGame(session: Session, dom: { canvas: HTMLCanvasElement; ov
     document.addEventListener('visibilitychange', () => {
       const now = performance.now();
       if (document.hidden) { hiddenAt = now; return; }
-      if (hiddenAt !== null && now - hiddenAt >= BACKGROUND_MS && !client.latest?.outcome) hud.flash('Tab in background: the game may have slowed down', now);
+      if (hiddenAt !== null && now - hiddenAt >= BACKGROUND_MS && !client.latest?.outcome) hud.flash('Onglet en arrière-plan : la simulation a pu ralentir', now);
       hiddenAt = null;
     });
   }
@@ -234,7 +234,7 @@ export function startGame(session: Session, dom: { canvas: HTMLCanvasElement; ov
   const debugHandle = client.debug ? { client, camera, frames: 0 } : null;
   if (debugHandle) window.__mainframe = debugHandle;
 
-  view.onContextLost(() => hud.flash('Graphics context lost — reload the page if the picture does not come back', performance.now()));
+  view.onContextLost(() => hud.flash('Signal vidéo perdu — rechargez la page si l’image ne revient pas', performance.now()));
   let lastFrame = performance.now();
   const frame = (): void => {
     requestAnimationFrame(frame);

@@ -1,7 +1,14 @@
 import { SNAPSHOT_TAG } from './snapshotCodec';
-import type { BotProfile, Command, Entity, EntityId, GameState, Order, PlayerId, PlayerState, SimEvent } from '../sim/types';
+import { BALANCE } from '../sim/balance';
+import type { BotProfile, Command, Entity, EntityId, GameState, Order, PlayerId, PlayerState, RobotKind, SimEvent } from '../sim/types';
 
-export type EntityView = Pick<Entity, 'id' | 'kind' | 'owner' | 'x' | 'y' | 'hp' | 'maxHp' | 'buildProgress' | 'amount' | 'loop'> & { queueLength: number; orderType: Order['type'] | null };
+export type EntityView = Pick<Entity, 'id' | 'kind' | 'owner' | 'x' | 'y' | 'hp' | 'maxHp' | 'buildProgress' | 'amount' | 'loop'> & { queueLength: number; queueKind: RobotKind | null; queueProgress: number; orderType: Order['type'] | null };
+
+export function queueHead(e: Pick<Entity, 'queue'>): Pick<EntityView, 'queueLength' | 'queueKind' | 'queueProgress'> {
+  const head = e.queue[0];
+  if (!head) return { queueLength: 0, queueKind: null, queueProgress: 0 };
+  return { queueLength: e.queue.length, queueKind: head.kind, queueProgress: 1 - head.ticksLeft / BALANCE.kinds[head.kind].buildTicks };
+}
 export interface Snapshot {
   tick: number; phase: GameState['phase']; phaseEndsTick: number; waveNumber: number; nextWaveDirs: number[];
   players: PlayerState[]; entities: EntityView[]; unplugging: PlayerId[];
@@ -71,7 +78,7 @@ export function makeSnapshot(state: GameState, events: SimEvent[]): Snapshot {
     entities.push({
       id: e.id, kind: e.kind, owner: e.owner, x: e.x, y: e.y, hp: e.hp, maxHp: e.maxHp,
       buildProgress: e.buildProgress, amount: e.amount, loop: e.loop,
-      queueLength: e.queue.length, orderType: e.order?.type ?? null,
+      ...queueHead(e), orderType: e.order?.type ?? null,
     });
   }
   return {

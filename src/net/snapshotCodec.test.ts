@@ -19,11 +19,12 @@ function expectSame(a: Snapshot, b: Snapshot): void {
   expect([...ea.keys()].sort((x, y) => x - y)).toEqual([...eb.keys()].sort((x, y) => x - y));
   for (const [id, x] of ea) {
     const y = eb.get(id)!;
-    expect({ kind: x.kind, owner: x.owner, maxHp: x.maxHp, loop: x.loop, queueLength: x.queueLength, orderType: x.orderType })
-      .toEqual({ kind: y.kind, owner: y.owner, maxHp: y.maxHp, loop: y.loop, queueLength: y.queueLength, orderType: y.orderType });
+    expect({ kind: x.kind, owner: x.owner, maxHp: x.maxHp, loop: x.loop, queueLength: x.queueLength, queueKind: x.queueKind, orderType: x.orderType })
+      .toEqual({ kind: y.kind, owner: y.owner, maxHp: y.maxHp, loop: y.loop, queueLength: y.queueLength, queueKind: y.queueKind, orderType: y.orderType });
     expect(Math.abs(x.x - y.x)).toBeLessThanOrEqual(0.01); expect(Math.abs(x.y - y.y)).toBeLessThanOrEqual(0.01);
     expect(Math.abs(x.hp - y.hp)).toBeLessThanOrEqual(1); expect(Math.abs(x.amount - y.amount)).toBeLessThanOrEqual(1);
     expect(Math.abs(x.buildProgress - y.buildProgress)).toBeLessThanOrEqual(0.005);
+    expect(Math.abs(x.queueProgress - y.queueProgress)).toBeLessThanOrEqual(0.005);
   }
 }
 

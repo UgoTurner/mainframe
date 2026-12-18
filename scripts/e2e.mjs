@@ -139,7 +139,7 @@ async function main() {
         }, sel('bot-profile'), sel('add-bot')));
         await until('A lobby-players should list "Bot 1 · agresseur"', async () => {
           const value = await text(host, 'lobby-players');
-          return value?.includes('Bot 1 · aggressor') ? true : value;
+          return value?.includes('Bot 1 · agresseur') ? true : value;
         });
         const link = await read(host, (s) => document.querySelector(s).value, sel('lobby-link'));
         await guest.goto(link);
@@ -152,10 +152,10 @@ async function main() {
           });
         }
       }],
-      ['A starts, PREPARATION on both sides', async () => {
+      ['A starts, INITIALISATION on both sides', async () => {
         await click(host, 'lobby-start');
-        await until('A phase should start with PREPARATION', phaseIs(host, 'PREPARATION'));
-        await until('B phase should start with PREPARATION', phaseIs(guest, 'PREPARATION'));
+        await until('A phase should start with INITIALISATION', phaseIs(host, 'INITIALISATION'));
+        await until('B phase should start with INITIALISATION', phaseIs(guest, 'INITIALISATION'));
         await watchFlashes(host);
         for (const [label, page] of [['A', host], ['B', guest]]) {
           await until(`${label} res-electricity should show a number`, async () => {
@@ -172,7 +172,7 @@ async function main() {
         // Software rendering is so slow that the 3 minutes of fog may already be over: any phase label proves the rejoin.
         await until('B phase should show a label again after reload', async () => {
           const value = await text(guest, 'phase');
-          return /^(PREPARATION|UPLOAD)/.test(value ?? '') ? true : value;
+          return /^(INITIALISATION|UPLOAD)/.test(value ?? '') ? true : value;
         });
         await watchFlashes(guest);
         await click(guest, 'settings-toggle');
@@ -186,9 +186,9 @@ async function main() {
         for (const [label, page] of [['A', host], ['B', guest]]) {
           await until(`${label} should flash "The Smog has lifted"`, async () => {
             const seen = await read(page, () => window.__flashes);
-            return seen.some((t) => t.includes('The Smog has lifted')) ? true : seen;
+            return seen.some((t) => t.includes('Le Smog s’est levé')) ? true : seen;
           });
-          await until(`${label} phase should read UPLOAD THE MAINFRAME TO THE MOTHERSHIP`, phaseIs(page, 'UPLOAD THE MAINFRAME TO THE MOTHERSHIP'));
+          await until(`${label} phase should read UPLOAD LA CONSCIENCE DU MAINFRAME VERS LE MOTHERSHIP`, phaseIs(page, 'UPLOAD LA CONSCIENCE DU MAINFRAME VERS LE MOTHERSHIP'));
           await until(`${label} race board should list the three players`, async () => {
             const value = await read(page, (s) => { const r = document.querySelector(s); return r && !r.hidden ? r.textContent : null; }, sel('race'));
             return value && ['Ugo', 'Léa', 'Bot 1'].every((n) => value.includes(n)) ? true : value;
@@ -293,13 +293,13 @@ async function main() {
         });
         if (!placed) throw new StepError('no free path from the relay to the hull');
         console.log(`     ${placed} segments spawned`);
-        await until('A end-title should be "You escaped Earth"', async () => {
+        await until('A end-title should be "Vous avez quitté la Terre"', async () => {
           const value = await text(host, 'end-title');
-          return value === 'You escaped Earth' ? true : value;
+          return value === 'Vous avez quitté la Terre' ? true : value;
         });
-        await until('B end-title should be "Ugo escaped Earth"', async () => {
+        await until('B end-title should be "Ugo a quitté la Terre"', async () => {
           const value = await text(guest, 'end-title');
-          return value === 'Ugo escaped Earth' ? true : value;
+          return value === 'Ugo a quitté la Terre' ? true : value;
         });
         await shoot({ host, guest }, 7);
       }],
@@ -330,14 +330,14 @@ async function main() {
         return value?.includes('Bot 1') ? true : value;
       });
       await click(second, 'lobby-start');
-      await until('C phase should start with PREPARATION', phaseIs(second, 'PREPARATION'));
+      await until('C phase should start with INITIALISATION', phaseIs(second, 'INITIALISATION'));
       await click(second, 'debug-lift-storm');
-      await until('C phase should read UPLOAD THE MAINFRAME TO THE MOTHERSHIP', phaseIs(second, 'UPLOAD THE MAINFRAME TO THE MOTHERSHIP'));
+      await until('C phase should read UPLOAD LA CONSCIENCE DU MAINFRAME VERS LE MOTHERSHIP', phaseIs(second, 'UPLOAD LA CONSCIENCE DU MAINFRAME VERS LE MOTHERSHIP'));
       await choosePlayer(second, 'Bot 1');
       await click(second, 'debug-unplug');
-      await until('C end-title should be "Victory!"', async () => {
+      await until('C end-title should be "Victoire"', async () => {
         const value = await text(second, 'end-title');
-        return value === 'Victory!' ? true : value;
+        return value === 'Victoire' ? true : value;
       });
       await shoot({ second }, 8);
     }]);
