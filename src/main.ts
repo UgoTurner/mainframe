@@ -45,7 +45,9 @@ function startApp(): void {
     const drawnNow = (): void => {
       drawn = true;
       s.client.ready();
-      if (!s.client.started) home?.showWaiting();
+      // The host stops waiting after a while: a slow build can end after its go, which no later change would follow.
+      if (s.client.started) home?.hide();
+      else home?.showWaiting();
     };
     s.client.onChange(guarded('change', () => {
       const stage = s.client.stage;
