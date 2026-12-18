@@ -56,7 +56,8 @@ export const BALANCE = {
   centre: { clearRadius: 18, depositRadius: 13, depositAmount: 3000 },
   mothership: { footprint: 12 },
   // lineTicks: pipewelder work for a whole line, shared out over its segments, so the race lasts as long whatever the player count.
-  pipeline: { maxOpenSites: 10, lineTicks: 24000, pipewelderCap: 6 },
+  // maxLineGap: on larger maps the hull grows docking arms toward the bases, so no line is longer than this.
+  pipeline: { maxOpenSites: 10, lineTicks: 24000, pipewelderCap: 6, maxLineGap: 57 },
   mainframeMaterialIncome: 0.5,
   soloRing: 70,
   robotCap: 30,
@@ -127,7 +128,7 @@ export function waveComposition(n: number): WaveComposition {
   return { pillard: count(c.pillard), tireur: count(c.tireur), buggy: count(c.buggy), belier: count(c.belier) };
 }
 
-// Every relay is the same number of segments from the hull (see map.ts), so one rate serves every player.
+// Every relay is the same number of segments from the hull or its docking arm (see map.ts), so one rate serves every player.
 export function pipelineBuildTicks(lineGap: number): number {
   return Math.max(1, Math.ceil(BALANCE.pipeline.lineTicks / Math.max(1, lineGap)));
 }

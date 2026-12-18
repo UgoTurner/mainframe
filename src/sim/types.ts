@@ -78,7 +78,8 @@ export interface PlayerState {
 }
 // A square window of side `size` whose top-left cell is (x0, y0); next[localIndex] = map cell index of the next cell toward the socket, -1 if none.
 export interface FlowField { version: number; x0: number; y0: number; size: number; next: Int32Array }
-export interface GameMap { size: number; radius: number; blocked: Uint8Array; bases: { x: number; y: number }[]; lineGap: number }  // lineGap: segments from any relay to the hull
+// lineGap: segments from any relay to the hull. arms: cells of the hull's docking arms. hullGap: segments from each cell to the hull or an arm.
+export interface GameMap { size: number; radius: number; blocked: Uint8Array; bases: { x: number; y: number }[]; lineGap: number; arms: Uint8Array; hullGap: Uint16Array }
 export interface GameConfig { seed: number; players: { name: string; color: number }[]; debug: boolean; humans?: boolean }
 export interface GameState {
   tick: number; seed: number; rngState: number; debug: boolean; humans: boolean;

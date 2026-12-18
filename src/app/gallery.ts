@@ -98,7 +98,7 @@ function layout(): RenderEntity[] {
 }
 
 export function startGallery(canvas: HTMLCanvasElement): void {
-  const map: GameMap = { size: MAP_SIZE, radius: MAP_SIZE / 2, blocked: new Uint8Array(MAP_SIZE * MAP_SIZE), bases: [], lineGap: 0 };
+  const map: GameMap = { size: MAP_SIZE, radius: MAP_SIZE / 2, blocked: new Uint8Array(MAP_SIZE * MAP_SIZE), bases: [], lineGap: 0, arms: new Uint8Array(MAP_SIZE * MAP_SIZE), hullGap: new Uint16Array(MAP_SIZE * MAP_SIZE) };
   const view = createScene(canvas, map, 1);
   const camera = new RtsCamera(map);
   const layer = new EntityLayer(view.scene);
