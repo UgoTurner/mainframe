@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { BALANCE } from './balance';
+import { maxOpenPipeCells } from './balance';
 import { checkInvariants } from './invariants';
 import { cellIndex } from './map';
 import { removeEntity, spawnEntity } from './state';
@@ -53,7 +53,7 @@ test.each<[string, string, (s: GameState) => void]>([
   ['no mothership', 'mothership', s => { removeEntity(s, only(s, 'mothership').id); }],
   ['mothership owned by a player', 'mothership', s => { only(s, 'mothership').owner = 0; }],
   ['too many open pipeline sites', 'maxOpenSites', s => {
-    for (const c of rowCells(s, 0).slice(0, BALANCE.pipeline.maxOpenSites + 1)) spawnEntity(s, 'pipeline', 0, c.x, c.y).buildProgress = 0;
+    for (const c of rowCells(s, 0).slice(0, maxOpenPipeCells(s.map.lineGap) + 1)) spawnEntity(s, 'pipeline', 0, c.x, c.y).buildProgress = 0;
   }],
   ['winner not alive', 'winner', s => { s.outcome = { winner: 7, uploaded: false }; }],
 ])('%s is one violation about %s', (_name, field, corrupt) => {

@@ -1,4 +1,4 @@
-import { BALANCE } from './balance';
+import { BALANCE, maxOpenPipeCells } from './balance';
 import { cellIndex } from './map';
 import { chainCells, touchesChain, type PipeView } from './pipeline';
 import { footprintCells } from './state';
@@ -19,7 +19,7 @@ function placeOn(
   if (!pipe && cells.some(c => !inBaseZone(player, c.cx + 0.5, c.cy + 0.5))) return 'zone';
   if (pipe && players.some(p => p.alive && p.id !== player.id && cells.some(c => inBaseZone(p, c.cx + 0.5, c.cy + 0.5)))) return 'zone';
   const inMap = (cx: number, cy: number) => cx >= 0 && cy >= 0 && cx < map.size && cy < map.size;
-  const isFree = (cx: number, cy: number): boolean => inMap(cx, cy) && map.blocked[cellIndex(map, cx, cy)] === 0 && map.arms[cellIndex(map, cx, cy)] === 0 && kindAt(cellIndex(map, cx, cy)) === null;
+  const isFree = (cx: number, cy: number): boolean => inMap(cx, cy) && map.blocked[cellIndex(map, cx, cy)] === 0 && kindAt(cellIndex(map, cx, cy)) === null;
   if (cells.some(c => !isFree(c.cx, c.cy))) return 'blocked';
   // Segments and barricades never touch, even diagonally, so a line cannot be walled in.
   const shunned = kind === 'barricade' ? 'pipeline' : pipe ? 'barricade' : null;
@@ -41,7 +41,7 @@ function placeOn(
     if (!relay || !touchesChain(map, chainCells(map, list, player.id, relay, false), relay, Math.floor(x), Math.floor(y))) return 'link';
     let open = 0;
     for (const e of list) if (e.kind === 'pipeline' && e.owner === player.id && e.buildProgress < 1) open++;
-    if (open >= BALANCE.pipeline.maxOpenSites) return 'cap';
+    if (open >= maxOpenPipeCells(map.lineGap)) return 'cap';
   }
   return 'ok';
 }

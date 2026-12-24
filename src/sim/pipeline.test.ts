@@ -29,10 +29,11 @@ test('pipeline building is refused during the storm', () => {
   expect(build(s, 'pipeline', row[0]!)).toBeUndefined();
   applyCommand(s, 0, { type: 'produce', buildingId: mf, kind: 'pipewelder' }); expect(s.entities.get(mf)!.queue.map(q => q.kind)).toEqual(['pipewelder']);
 });
-test('no eleventh open site', () => {
-  const s = game(); const row = rowCells(s, 0);
-  for (let i = 0; i < 10; i++) expect(build(s, 'pipeline', row[i]!)).toBeUndefined();
-  expect(build(s, 'pipeline', row[10]!)).toEqual(denied('cap'));
+test.each([[2, 10, 80, 422], [10, 111, 79.4, 38]])('with %i players ten open pipes are %i cells, cost %f of scrap in all, and a cell welds in %i ticks', (n, cap, spent, ticks) => {
+  const s = newGame({ debug: true, players: players(n) }); liftStorm(s); s.players[0]!.materials = 1000; const row = rowCells(s, 0);
+  for (let i = 0; i < cap; i++) expect(build(s, 'pipeline', row[i]!)).toBeUndefined();
+  expect(1000 - s.players[0]!.materials).toBeCloseTo(spent, 1); expect(pipelineBuildTicks(s.map.lineGap)).toBe(ticks);
+  expect(build(s, 'pipeline', row[cap]!)).toEqual(denied('cap'));
 });
 test('pipewelders share out the open sites, on a planned row and on a right-click', () => {
   const s = game(); const row = rowCells(s, 0);

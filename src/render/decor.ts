@@ -152,11 +152,11 @@ export function planDecor(map: GameMap, seed: number): DecorPlan {
   const rng = { rngState: (seed ^ 0x9e3779b9) >>> 0 };
   const rand = (min = 0, max = 1): number => min + nextRandom(rng) * (max - min);
   const { size, blocked } = map;
-  // Off-disc cells are blocked in the sim but are not part of the map: they get no ruin, and nothing stands past the rim, under the hull or on its arms.
+  // Off-disc cells are blocked in the sim but are not part of the map: they get no ruin, and nothing stands past the rim or under the hull.
   const onMap = (x: number, y: number): boolean => {
     if (x < 0 || y < 0 || x >= size || y >= size) return false;
     const cx = Math.floor(x), cy = Math.floor(y), h = hullRect(map);
-    return inDisc(map, cx, cy) && !map.arms[cy * size + cx] && !(cx >= h.x0 && cy >= h.y0 && cx < h.x0 + h.size && cy < h.y0 + h.size);
+    return inDisc(map, cx, cy) && !(cx >= h.x0 && cy >= h.y0 && cx < h.x0 + h.size && cy < h.y0 + h.size);
   };
   const ruinMap: GameMap = { ...map, blocked: blocked.map((b, i) => (b && inDisc(map, i % size, Math.floor(i / size)) ? 1 : 0)) };
   const ruins = planRuins(ruinMap, rand);

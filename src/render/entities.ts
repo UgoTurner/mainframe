@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { BALANCE } from '../sim/balance';
+import { BALANCE, pipeLength } from '../sim/balance';
 import { HUMANS, NEUTRAL } from '../sim/types';
 import { cellIndex } from '../sim/map';
 import { chainCells, hullRect } from '../sim/pipeline';
@@ -18,7 +18,7 @@ import { buildCable, depositGlints as buildDepositGlints, depositVariants } from
 import type { Model } from './models/kit';
 import { CRYSTAL_SPIN, PIPE_ARMS, SHIP_LIFT, shipLift, shipThrust } from './models/race';
 import { ShipExhaust } from './exhaust';
-import { RUBBER, STONE_DARK, WAR_PAINT } from './models/palette';
+import { RUBBER, WAR_PAINT } from './models/palette';
 
 const CAPACITY = 256;
 const ARROW_RADIUS = 20;
@@ -58,8 +58,6 @@ const GLASS_OPACITY = 0.38;
 // Pulses of light run along a line toward the Mothership: metres between two pulses, and metres per second.
 const FLOW = { spacing: 2.4, speed: 3, dim: 0.35, gain: 1.6 };
 const isGlass = (part: string): boolean => part === 'glass' || part.startsWith('arm');
-// The hull's docking arms: a stone causeway low enough to walk on, a lit stud on each cell.
-const ARM = { height: 0.12, stud: 0.34, glow: 0.7 };
 const KINDS = Object.keys(BALANCE.kinds) as Kind[];
 const EMPTY = new THREE.BufferGeometry();
 
@@ -246,20 +244,6 @@ export class EntityLayer {
   setMap(map: GameMap): void {
     this.map = map;
     this.flowCentre.set(map.size / 2, map.size / 2);
-    const cells: number[] = [];
-    map.arms.forEach((a, i) => { if (a) cells.push(i); });
-    if (cells.length === 0) return;
-    const slab = new THREE.InstancedMesh(new THREE.BoxGeometry(1, ARM.height, 1).translate(0, ARM.height / 2, 0), new THREE.MeshStandardMaterial({ color: STONE_DARK, roughness: 0.9 }), cells.length);
-    const stud = new THREE.InstancedMesh(new THREE.BoxGeometry(ARM.stud, 0.06, ARM.stud).translate(0, ARM.height + 0.03, 0), new THREE.MeshBasicMaterial({ color: new THREE.Color(MOTHERSHIP_GLOW).multiplyScalar(ARM.glow), toneMapped: false }), cells.length);
-    cells.forEach((i, n) => {
-      this.m.makeTranslation((i % map.size) + 0.5, 0, Math.floor(i / map.size) + 0.5);
-      slab.setMatrixAt(n, this.m);
-      stud.setMatrixAt(n, this.m);
-    });
-    slab.receiveShadow = true;
-    // One mesh spans the whole map: its bounding sphere at the origin would cull it.
-    slab.frustumCulled = stud.frustumCulled = false;
-    this.scene.add(slab, stud);
   }
 
   // The arms of each segment that join nothing: a neighbour is an own segment, the own relay or the hull.
@@ -275,14 +259,18 @@ export class EntityLayer {
       if (relay) for (const c of footprintCells('socket', relay.x, relay.y)) joins.add(`${p.id},${c.cx},${c.cy}`);
     }
     const h = hullRect(map);
-    const inHull = (x: number, y: number): boolean => (x >= h.x0 && x < h.x0 + h.size && y >= h.y0 && y < h.y0 + h.size) || map.arms[cellIndex(map, x, y)] === 1;
+    const inHull = (x: number, y: number): boolean => x >= h.x0 && x < h.x0 + h.size && y >= h.y0 && y < h.y0 + h.size;
     const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
+    const span = Math.round(pipeLength(map.lineGap));
     for (const e of pipes) {
       const x = Math.floor(e.x), y = Math.floor(e.y), loose = new Set<string>();
       PIPE_ARMS.forEach((arm, i) => {
         const nx = x + dirs[i]![0], ny = y + dirs[i]![1];
         if (!joins.has(`${e.owner},${nx},${ny}`) && !inHull(nx, ny)) loose.add(arm);
       });
+      // A pipe spans several cells: only its ends, its bends and every span-th cell keep a junction globe.
+      const straight = loose.size === 2 && loose.has('armE') === loose.has('armW');
+      if (straight && (x + y) % span !== 0) loose.add('glass');
       out.set(e.id, loose);
     }
     return out;

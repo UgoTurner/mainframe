@@ -3,7 +3,7 @@ import type { Client } from '../client/client';
 import type { EntityView } from '../net/protocol';
 import type { RtsCamera } from '../render/camera';
 import type { EntityLayer } from '../render/entities';
-import { BALANCE } from '../sim/balance';
+import { BALANCE, pipeCellCost } from '../sim/balance';
 import { inDisc } from '../sim/pipeline';
 import { canPlaceView } from '../sim/placement';
 import { isRobot } from '../sim/state';
@@ -71,7 +71,7 @@ export function pipeRow(
   const cells = lineCells(from, to).filter((c) => !mine.has(`${c.x},${c.y}`));
   const plan = (row: { x: number; y: number }[]): PipeCell[] => {
     const placed = [...entities];
-    let paid = Math.floor(me.materials / BALANCE.kinds.pipeline.cost.materials);
+    let paid = Math.floor(me.materials / pipeCellCost(map.lineGap));
     return row.map((c) => {
       const ok = paid > 0 && inDisc(map, c.x, c.y) && canPlaceView(map, placed, me, 'pipeline', c.x, c.y, players) === 'ok';
       if (ok) { paid--; placed.push({ id: -1, kind: 'pipeline', owner: me.id, x: c.x, y: c.y, buildProgress: 0 } as EntityView); }

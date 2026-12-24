@@ -14,22 +14,10 @@ test('the playable map is a disc', () => {
   for (let cy = 0; cy < m.size; cy++) for (let cx = 0; cx < m.size; cx++)
     if (Math.hypot(cx + 0.5 - c, cy + 0.5 - c) > m.radius) expect(m.blocked[cellIndex(m, cx, cy)]).toBe(1);
 });
-test.each([2, 3, 5, 6, 7, 8, 9, 10])('every relay is the same number of segments from the hull or its docking arm, never more than the duel, %i players', (n) => {
+test.each([2, 3, 5, 6, 7, 8, 9, 10])('every relay is the same number of segments from the hull, %i players', (n) => {
   const m = generateMap(1, n);
-  const gaps = m.bases.map(b => relayGap(m, b));
+  const gaps = m.bases.map(b => relayGap(m.size, b));
   expect(Math.max(...gaps) - Math.min(...gaps)).toBeLessThanOrEqual(1);
-  expect(m.lineGap).toBe(BALANCE.pipeline.maxLineGap);
-});
-test('a duel needs no docking arm; with ten players each arm is a ruin-free run of cells covering the rest of the way', () => {
-  expect(generateMap(1, 2).arms.some(a => a === 1)).toBe(false);
-  const m = generateMap(1, 10);
-  let cells = 0;
-  m.arms.forEach((a, i) => {
-    if (!a) return;
-    cells++;
-    expect(m.blocked[i]).toBe(0);
-  });
-  expect(cells).toBe(10 * (285 - BALANCE.pipeline.maxLineGap));
 });
 test('no ruin within 16 m of a base', () => {
   const m = generateMap(3, 4);

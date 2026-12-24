@@ -1,4 +1,4 @@
-import { BALANCE } from '../sim/balance';
+import { BALANCE, maxOpenPipeCells, pipeCellCost } from '../sim/balance';
 import { cellIndex } from '../sim/map';
 import { chainCells, gapToHull, inDisc } from '../sim/pipeline';
 import { footprintCells, isFreeCell } from '../sim/state';
@@ -83,8 +83,8 @@ export function layPipeline(state: GameState, playerId: PlayerId, spent = { mate
   const chain = chainCells(state.map, state.entities.values(), playerId, relay, false);
   const path = route(state, playerId, relay, chain, own);
   if (!path) { dead.set(playerId, state.gridVersion); return cmds; }
-  let room = BALANCE.pipeline.maxOpenSites - sites.length;
-  const cost = BALANCE.kinds.pipeline.cost.materials;
+  let room = maxOpenPipeCells(state.map.lineGap) - sites.length;
+  const cost = pipeCellCost(state.map.lineGap);
   for (const i of path) {
     if (own.has(i)) continue;
     if (room <= 0 || materials < cost) break;

@@ -15,12 +15,8 @@ export function hullRect(map: { size: number }): { x0: number; y0: number; size:
   return { x0, y0: x0, size };
 }
 
-export function gapToHull(map: GameMap, cx: number, cy: number): number {
-  return map.hullGap[cy * map.size + cx]!;
-}
-
 // Segments join by their sides only, so the line's length is this Manhattan gap, not the straight distance.
-function gapToRect(map: { size: number }, cx: number, cy: number): number {
+export function gapToHull(map: { size: number }, cx: number, cy: number): number {
   const h = hullRect(map);
   const dx = Math.max(h.x0 - cx, 0, cx - (h.x0 + h.size - 1));
   const dy = Math.max(h.y0 - cy, 0, cy - (h.y0 + h.size - 1));
@@ -36,50 +32,11 @@ export function relayOrigin(mapSize: number, base: { x: number; y: number }): { 
   };
 }
 
-function relayCells(mapSize: number, base: { x: number; y: number }): { x: number; y: number }[] {
-  const r = relayOrigin(mapSize, base), n = BALANCE.kinds.socket.footprint, cells: { x: number; y: number }[] = [];
-  for (let dy = 0; dy < n; dy++) for (let dx = 0; dx < n; dx++) cells.push({ x: r.x + dx, y: r.y + dy });
-  return cells;
-}
-
-export function relayGap(map: GameMap, base: { x: number; y: number }): number {
-  return Math.min(...relayCells(map.size, base).map(c => gapToHull(map, c.x, c.y)));
-}
-
-function relayGapToRect(mapSize: number, base: { x: number; y: number }): number {
-  return Math.min(...relayCells(mapSize, base).map(c => gapToRect({ size: mapSize }, c.x, c.y)));
-}
-
-// A staircase of cells from the hull toward the relay, stopping maxLineGap segments short of it.
-function armCells(mapSize: number, base: { x: number; y: number }): { x: number; y: number }[] {
-  const h = hullRect({ size: mapSize });
-  const to = relayCells(mapSize, base).reduce((a, b) => (gapToRect({ size: mapSize }, b.x, b.y) < gapToRect({ size: mapSize }, a.x, a.y) ? b : a));
-  let x = Math.min(Math.max(to.x, h.x0), h.x0 + h.size - 1), y = Math.min(Math.max(to.y, h.y0), h.y0 + h.size - 1);
-  const dx = to.x - x, dy = to.y - y, steps = Math.abs(dx) + Math.abs(dy);
-  const cells: { x: number; y: number }[] = [];
-  for (let n = 1, sx = 0; n <= steps - 1 - BALANCE.pipeline.maxLineGap; n++) {
-    if (Math.round((n * Math.abs(dx)) / steps) > sx) { x += Math.sign(dx); sx++; } else y += Math.sign(dy);
-    cells.push({ x, y });
-  }
-  return cells;
-}
-
-function hullGaps(size: number, arms: Uint8Array): Uint16Array {
-  const FAR = 0xffff, dist = new Uint16Array(size * size).fill(FAR), queue = new Int32Array(size * size), h = hullRect({ size });
-  let tail = 0;
-  for (let i = 0; i < dist.length; i++) {
-    const x = i % size, y = Math.floor(i / size);
-    if (arms[i] || (x >= h.x0 && y >= h.y0 && x < h.x0 + h.size && y < h.y0 + h.size)) { dist[i] = 0; queue[tail++] = i; }
-  }
-  for (let head = 0; head < tail; head++) {
-    const i = queue[head]!, x = i % size, d = dist[i]! + 1;
-    if (x > 0 && dist[i - 1] === FAR) { dist[i - 1] = d; queue[tail++] = i - 1; }
-    if (x < size - 1 && dist[i + 1] === FAR) { dist[i + 1] = d; queue[tail++] = i + 1; }
-    if (i >= size && dist[i - size] === FAR) { dist[i - size] = d; queue[tail++] = i - size; }
-    if (i < dist.length - size && dist[i + size] === FAR) { dist[i + size] = d; queue[tail++] = i + size; }
-  }
-  // The cell touching the hull is the last segment: it has no gap left.
-  return dist.map(d => Math.max(0, d - 1));
+export function relayGap(mapSize: number, base: { x: number; y: number }): number {
+  const r = relayOrigin(mapSize, base), n = BALANCE.kinds.socket.footprint;
+  let gap = Infinity;
+  for (let dy = 0; dy < n; dy++) for (let dx = 0; dx < n; dx++) gap = Math.min(gap, gapToHull({ size: mapSize }, r.x + dx, r.y + dy));
+  return gap;
 }
 
 // A seat off the axes is pushed out until its line is as long as the longest one at `ring`: every player lays the same number of segments.
@@ -88,10 +45,10 @@ function seatRadii(ring: number, playerCount: number): number[] {
   const sector = (2 * Math.PI) / playerCount;
   const at = (i: number, r: number) => ({ x: Math.round(probe / 2 + r * Math.cos(i * sector)), y: Math.round(probe / 2 + r * Math.sin(i * sector)) });
   const seats = Array.from({ length: playerCount }, (_, i) => i);
-  const target = Math.max(...seats.map(i => relayGapToRect(probe, at(i, ring))));
+  const target = Math.max(...seats.map(i => relayGap(probe, at(i, ring))));
   return seats.map(i => {
     let r = ring;
-    while (relayGapToRect(probe, at(i, r)) < target) r += 0.5;
+    while (relayGap(probe, at(i, r)) < target) r += 0.5;
     return r;
   });
 }
@@ -101,8 +58,7 @@ export function generateMap(seed: number, playerCount: number): GameMap {
   const radii = seatRadii(ring, playerCount);
   const size = 2 * (Math.ceil(Math.max(...radii)) + 60);
   const blocked = new Uint8Array(size * size);
-  const arms = new Uint8Array(size * size);
-  const map: GameMap = { size, radius: size / 2, blocked, bases: [], lineGap: 0, arms, hullGap: new Uint16Array(0) };
+  const map: GameMap = { size, radius: size / 2, blocked, bases: [], lineGap: 0 };
   const centre = size / 2;
   const sector = (2 * Math.PI) / playerCount;
   for (let i = 0; i < playerCount; i++) {
@@ -111,9 +67,7 @@ export function generateMap(seed: number, playerCount: number): GameMap {
       y: Math.round(centre + radii[i]! * Math.sin(i * sector)),
     });
   }
-  for (const b of map.bases) for (const c of armCells(size, b)) arms[c.y * size + c.x] = 1;
-  map.hullGap = hullGaps(size, arms);
-  map.lineGap = Math.max(...map.bases.map(b => relayGap(map, b)));
+  map.lineGap = Math.max(...map.bases.map(b => relayGap(size, b)));
 
   // Ruins are generated for one angular sector only, then rotated for every base so each base sees the same layout.
   const inSector = (cx: number, cy: number): boolean => {
@@ -155,12 +109,6 @@ export function generateMap(seed: number, playerCount: number): GameMap {
       if (d <= BALANCE.centre.clearRadius) blocked[cy * size + cx] = 0;
       else if (d > map.radius) blocked[cy * size + cx] = 1;
     }
-  }
-
-  // No ruin on an arm nor against it: a line must be able to dock anywhere along it.
-  for (let i = 0; i < arms.length; i++) {
-    if (!arms[i]) continue;
-    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) blocked[i + dy * size + dx] = 0;
   }
 
   const clear = RUIN_CLEAR_RADIUS + 1;

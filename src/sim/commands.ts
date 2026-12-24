@@ -1,6 +1,6 @@
 import { clampCell, isWalkable, planPath } from './pathfinding';
 import { canPlace } from './placement';
-import { BALANCE } from './balance';
+import { BALANCE, pipeCellCost } from './balance';
 import { isHostileTarget } from './systems/combat';
 import { freeSite, sitesTaken } from './systems/construction';
 import { canAfford, canEverProduce, enqueue, pay } from './systems/economy';
@@ -144,8 +144,10 @@ export function applyCommand(state: GameState, playerId: PlayerId, cmd: Command)
       if (cmd.kind === 'pipeline' && state.stormActive) { state.events.push({ type: 'denied', playerId, reason: 'storm' }); break; }
       const place = canPlace(state, playerId, cmd.kind, cmd.x, cmd.y);
       if (place !== 'ok') { state.events.push({ type: 'denied', playerId, reason: place }); break; }
-      if (!canAfford(p, cmd.kind)) { state.events.push({ type: 'denied', playerId, reason: 'cost' }); break; }
-      pay(p, cmd.kind);
+      const cellCost = pipeCellCost(state.map.lineGap);
+      if (cmd.kind === 'pipeline' ? p.materials < cellCost : !canAfford(p, cmd.kind)) { state.events.push({ type: 'denied', playerId, reason: 'cost' }); break; }
+      if (cmd.kind === 'pipeline') p.materials -= cellCost;
+      else pay(p, cmd.kind);
       const b = spawnEntity(state, cmd.kind, playerId, Math.floor(cmd.x), Math.floor(cmd.y));
       b.buildProgress = 0;
       b.hp = b.maxHp * BALANCE.buildStartHpRatio;

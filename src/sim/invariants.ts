@@ -1,4 +1,4 @@
-import { BALANCE } from './balance';
+import { BALANCE, maxOpenPipeCells } from './balance';
 import { cellIndex } from './map';
 import { inDisc } from './pipeline';
 import { footprintCells } from './state';
@@ -86,7 +86,7 @@ export function checkInvariants(state: GameState): string[] {
     }
     if (!(p.pipeLinked <= p.pipeTotal)) out.push(`${who}: pipeLinked ${p.pipeLinked} > pipeTotal ${p.pipeTotal}`);
     const open = openSites.get(p.id) ?? 0;
-    if (open > BALANCE.pipeline.maxOpenSites) out.push(`${who}: ${open} open pipeline sites > maxOpenSites ${BALANCE.pipeline.maxOpenSites}`);
+    if (open > maxOpenPipeCells(state.map.lineGap)) out.push(`${who}: ${open} open pipeline sites > maxOpenSites ${maxOpenPipeCells(state.map.lineGap)}`);
   }
 
   const winner = state.outcome?.winner;

@@ -107,10 +107,6 @@ export class Minimap {
     for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
       if (blocked[y * size + x]) ctx.fillRect(Math.floor(x * this.scale), Math.floor(y * this.scale), cell, cell);
     }
-    ctx.fillStyle = MOTHERSHIP_COLOR;
-    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
-      if (this.map.arms[y * size + x]) ctx.fillRect(Math.floor(x * this.scale), Math.floor(y * this.scale), cell, cell);
-    }
     return c;
   }
 }

@@ -1,4 +1,4 @@
-import { BALANCE, pipelineBuildTicks } from '../balance';
+import { BALANCE, pipeLength, pipelineBuildTicks } from '../balance';
 import { centerOf, isBuilding } from '../state';
 import { moveToward } from './movement';
 import { chainCells, touchesChain } from '../pipeline';
@@ -72,7 +72,9 @@ function work(state: GameState, w: Entity): void {
   const b = state.entities.get(w.order.targetId);
   if (!b || b.owner !== w.owner || !isBuilding(b.kind) || !canWorkOn(w, b)) { w.order = null; w.path = null; return; }
   if (!needsWork(b)) { w.order = null; w.path = null; nextUnfinished(state, w); return; }
-  if (distanceToFootprint(w, b) > BALANCE.workReach) {
+  // A pipewelder welds a whole pipe from where it stands, so it walks once per pipe, not once per cell.
+  const reach = b.kind === 'pipeline' ? BALANCE.workReach + pipeLength(state.map.lineGap) - 1 : BALANCE.workReach;
+  if (distanceToFootprint(w, b) > reach) {
     const c = centerOf(b);
     moveToward(state, w, c.x, c.y, 0);
     if (w.path === null) w.order = null;

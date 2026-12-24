@@ -55,9 +55,9 @@ export const BALANCE = {
   maxPlayers: 10,
   centre: { clearRadius: 18, depositRadius: 13, depositAmount: 3000 },
   mothership: { footprint: 12 },
-  // lineTicks: pipewelder work for a whole line, shared out over its segments, so the race lasts as long whatever the player count.
-  // maxLineGap: on larger maps the hull grows docking arms toward the bases, so no line is longer than this.
-  pipeline: { maxOpenSites: 10, lineTicks: 24000, pipewelderCap: 6, maxLineGap: 57 },
+  // A pipe costs the same scrap, weld time (lineTicks / linePipes) and site slot whatever its length; maxOpenSites counts pipes.
+  // linePipes: pipes in a duel's line, where a pipe is one cell. lengthGrowth: above 1, pipes outgrow the longer lines of bigger games, which then take fewer pipes and less time.
+  pipeline: { maxOpenSites: 10, lineTicks: 24000, pipewelderCap: 6, linePipes: 57, lengthGrowth: 1.5 },
   mainframeMaterialIncome: 0.5,
   soloRing: 70,
   robotCap: 30,
@@ -128,9 +128,22 @@ export function waveComposition(n: number): WaveComposition {
   return { pillard: count(c.pillard), tireur: count(c.tireur), buggy: count(c.buggy), belier: count(c.belier) };
 }
 
-// Every relay is the same number of segments from the hull or its docking arm (see map.ts), so one rate serves every player.
+// Cells one pipe spans: its price, its weld time and its site slot are shared out over them.
+export function pipeLength(lineGap: number): number {
+  return Math.max(1, lineGap / BALANCE.pipeline.linePipes) ** BALANCE.pipeline.lengthGrowth;
+}
+
+export function pipeCellCost(lineGap: number): number {
+  return BALANCE.kinds.pipeline.cost.materials / pipeLength(lineGap);
+}
+
+export function maxOpenPipeCells(lineGap: number): number {
+  return Math.floor(BALANCE.pipeline.maxOpenSites * pipeLength(lineGap));
+}
+
+// Weld ticks for one cell. Every relay is the same number of segments from the hull (see map.ts), so one rate serves every player.
 export function pipelineBuildTicks(lineGap: number): number {
-  return Math.max(1, Math.ceil(BALANCE.pipeline.lineTicks / Math.max(1, lineGap)));
+  return Math.max(1, Math.ceil(BALANCE.pipeline.lineTicks / BALANCE.pipeline.linePipes / pipeLength(lineGap)));
 }
 
 export function finalSpawnInterval(ticksSinceFinal: number): number {

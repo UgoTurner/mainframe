@@ -16,7 +16,7 @@ const HELP: Record<Action['kind'] | 'loop' | 'demolish', string> = {
   soldier: `Deux miniguns, ${K.soldier.range} m de portée. L’ossature de votre ligne de défense.`,
   saboteur: 'Retiré du service.',
   heavy: `Une fournaise sur chenilles : ${K.heavy.hp} PV, ${K.heavy.damage} dégâts par tir. Exige un Workshop.`,
-  pipeline: `Un segment de conduite (${K.pipeline.cost.materials} de ferraille), soudé par les Pipewelders. Il doit toucher votre Sacred Relay ou votre ligne ; faites glisser pour en tracer une rangée. Atteignez le Mothership pour uploader le mainframe et quitter la Terre.`,
+  pipeline: `Un tuyau de conduite (${K.pipeline.cost.materials} de ferraille), soudé par les Pipewelders ; plus les colonies sont nombreuses, plus chaque tuyau est long. Il doit toucher votre Sacred Relay ou votre ligne ; faites glisser pour en tracer une rangée. Atteignez le Mothership pour uploader le mainframe et quitter la Terre.`,
   pipewelder: 'Le seul robot capable de souder et de réparer la pipeline. Disponible dès que le Smog se lève. Cliquez sur votre Sacred Relay, la dalle lumineuse près du mainframe, pour suivre l’avancée de la ligne.',
   turretRange: `Vos Turrets frappent ${percent(R.turretRange.factor)} % plus loin.`,
   turretRate: `Vos Turrets tirent ${Math.round(1 / R.turretRate.factor)} fois plus vite.`,
