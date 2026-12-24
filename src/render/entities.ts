@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { BALANCE, pipeLength } from '../sim/balance';
+import { BALANCE, pipeSpan } from '../sim/balance';
 import { HUMANS, NEUTRAL } from '../sim/types';
 import { cellIndex } from '../sim/map';
 import { chainCells, hullRect } from '../sim/pipeline';
@@ -261,7 +261,7 @@ export class EntityLayer {
     const h = hullRect(map);
     const inHull = (x: number, y: number): boolean => x >= h.x0 && x < h.x0 + h.size && y >= h.y0 && y < h.y0 + h.size;
     const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
-    const span = Math.round(pipeLength(map.lineGap));
+    const span = pipeSpan(map.lineGap);
     for (const e of pipes) {
       const x = Math.floor(e.x), y = Math.floor(e.y), loose = new Set<string>();
       PIPE_ARMS.forEach((arm, i) => {

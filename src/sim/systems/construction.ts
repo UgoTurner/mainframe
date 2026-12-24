@@ -1,14 +1,34 @@
-import { BALANCE, pipeLength, pipelineBuildTicks } from '../balance';
+import { BALANCE, pipeSpan, pipelineBuildTicks } from '../balance';
+import { cellIndex } from '../map';
 import { centerOf, isBuilding } from '../state';
 import { moveToward } from './movement';
 import { chainCells, touchesChain } from '../pipeline';
 import type { Entity, GameState } from '../types';
 
-function distanceToFootprint(w: Entity, b: Entity): number {
-  const n = BALANCE.kinds[b.kind].footprint;
+function distanceToFootprint(w: Entity, b: { x: number; y: number }, n: number): number {
   const dx = Math.max(b.x - w.x, 0, w.x - (b.x + n));
   const dy = Math.max(b.y - w.y, 0, w.y - (b.y + n));
   return Math.hypot(dx, dy);
+}
+
+// The middle cell of the pipe a segment belongs to: the straight run of own segments between the two junctions around it.
+function pipeMiddle(state: GameState, b: Entity): { x: number; y: number } {
+  const span = pipeSpan(state.map.lineGap), { map } = state;
+  const own = (x: number, y: number): boolean => {
+    if (x < 0 || y < 0 || x >= map.size || y >= map.size) return false;
+    const e = state.entities.get(state.occupancy[cellIndex(map, x, y)]!);
+    return e?.kind === 'pipeline' && e.owner === b.owner;
+  };
+  const dx = own(b.x - 1, b.y) || own(b.x + 1, b.y) ? 1 : 0;
+  const dy = dx === 0 && (own(b.x, b.y - 1) || own(b.x, b.y + 1)) ? 1 : 0;
+  if (span <= 1 || dx + dy === 0) return b;
+  const pipe = Math.floor((b.x + b.y) / span);
+  const inPipe = (k: number): boolean => Math.floor((b.x + b.y + k) / span) === pipe && own(b.x + k * dx, b.y + k * dy);
+  let lo = 0, hi = 0;
+  while (inPipe(lo - 1)) lo--;
+  while (inPipe(hi + 1)) hi++;
+  const k = Math.floor((lo + hi) / 2);
+  return { x: b.x + k * dx, y: b.y + k * dy };
 }
 
 export function canWorkOn(w: Entity, b: Entity): boolean {
@@ -72,11 +92,11 @@ function work(state: GameState, w: Entity): void {
   const b = state.entities.get(w.order.targetId);
   if (!b || b.owner !== w.owner || !isBuilding(b.kind) || !canWorkOn(w, b)) { w.order = null; w.path = null; return; }
   if (!needsWork(b)) { w.order = null; w.path = null; nextUnfinished(state, w); return; }
-  // A pipewelder welds a whole pipe from where it stands, so it walks once per pipe, not once per cell.
-  const reach = b.kind === 'pipeline' ? BALANCE.workReach + pipeLength(state.map.lineGap) - 1 : BALANCE.workReach;
-  if (distanceToFootprint(w, b) > reach) {
-    const c = centerOf(b);
-    moveToward(state, w, c.x, c.y, 0);
+  // A pipewelder welds a whole pipe from its middle, so it walks once per pipe, not once per cell.
+  const post = b.kind === 'pipeline' ? pipeMiddle(state, b) : b;
+  const n = BALANCE.kinds[b.kind].footprint;
+  if (distanceToFootprint(w, post, n) > BALANCE.workReach) {
+    moveToward(state, w, post.x + n / 2, post.y + n / 2, 0);
     if (w.path === null) w.order = null;
     return;
   }

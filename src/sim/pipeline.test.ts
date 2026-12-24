@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { pipelineBuildTicks } from './balance';
+import { BALANCE, pipeSpan, pipelineBuildTicks } from './balance';
 import { applyCommand } from './commands';
 import { removeEntity, spawnEntity } from './state';
 import { step } from './step';
@@ -47,6 +47,20 @@ test('pipewelders share out the open sites, on a planned row and on a right-clic
   expect(new Set(targets()).size).toBe(3); expect(targets()).toContain(site.id);
   run(s, 2000);
   expect(row.slice(0, 5).every(c => segmentAt(s, c)!.buildProgress >= 1)).toBe(true);
+});
+test('a pipewelder stands by the middle of the pipe it welds', () => {
+  const s = newGame({ debug: true, players: players(10) }); liftStorm(s); s.players[0]!.materials = 1000;
+  const span = pipeSpan(s.map.lineGap); const row = rowCells(s, 0).slice(0, 2 * span);
+  const relay = s.entities.get(s.players[0]!.socketId)!; const w = spawnEntity(s, 'pipewelder', 0, relay.x - 1.5, relay.y - 1.5);
+  for (const c of row) expect(build(s, 'pipeline', c, [w.id])).toBeUndefined();
+  let farthest = 0;
+  for (let t = 0; t < 4000 && !row.every(c => segmentAt(s, c)!.buildProgress >= 1); t++) {
+    const before = new Map(all(s, 'pipeline', 0).map(e => [e.id, e.buildProgress]));
+    step(s);
+    for (const e of all(s, 'pipeline', 0)) if (e.buildProgress !== before.get(e.id)) farthest = Math.max(farthest, Math.hypot(e.x + 0.5 - w.x, e.y + 0.5 - w.y));
+  }
+  expect(row.every(c => segmentAt(s, c)!.buildProgress >= 1)).toBe(true);
+  expect(span).toBeGreaterThan(8); expect(farthest).toBeLessThanOrEqual(span / 2 + BALANCE.workReach + 1);
 });
 test('no segment inside a rival base zone', () => {
   const s = game(); const rival = s.players[1]!;

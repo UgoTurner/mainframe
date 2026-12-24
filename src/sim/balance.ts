@@ -133,6 +133,11 @@ export function pipeLength(lineGap: number): number {
   return Math.max(1, lineGap / BALANCE.pipeline.linePipes) ** BALANCE.pipeline.lengthGrowth;
 }
 
+// Whole cells of one pipe, as drawn between two junction globes.
+export function pipeSpan(lineGap: number): number {
+  return Math.round(pipeLength(lineGap));
+}
+
 export function pipeCellCost(lineGap: number): number {
   return BALANCE.kinds.pipeline.cost.materials / pipeLength(lineGap);
 }
